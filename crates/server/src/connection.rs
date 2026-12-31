@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use axum::extract::ws::{Message, WebSocket};
-use protocol::{ClientMessage, Refusal, ServerMessage};
+use protocol::{ClientMessage, NetworkLimit, Refusal, ServerMessage};
 use sync_core::{Room, RoomError};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::time::timeout;
@@ -21,6 +21,9 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(12);
 
 /// Tiempo máximo para entregar un mensaje a un cliente que no lee.
 const SEND_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Tiempo que se da a un cliente rechazado para que lea el motivo y cuelgue.
+const REFUSED_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Mensajes por segundo y ráfaga admitidos. Un uso intenso ronda los cinco por segundo.
 const MESSAGES: (f64, f64) = (20.0, 60.0);
@@ -43,14 +46,11 @@ pub(crate) async fn attend(
     let entry = match rooms.enter(hello, permit) {
         Ok(entry) => entry,
         Err(EnterError::Refused(reason)) => {
-            let limit = None;
-            return send(socket, &ServerMessage::Refused { reason, limit }).await;
+            return refuse(socket, reason, None).await;
         }
         Err(EnterError::Limited(limit)) => {
             tracing::info!(?limit, "a network reached its limit");
-            let reason = Refusal::Busy;
-            let limit = Some(limit);
-            return send(socket, &ServerMessage::Refused { reason, limit }).await;
+            return refuse(socket, Refusal::Busy, Some(limit)).await;
         }
         Err(error) => return Err(error.into()),
     };
@@ -63,6 +63,21 @@ pub(crate) async fn attend(
         .state
         .send_if_modified(|room| room.disconnect(entry.connection, now));
     result
+}
+
+/// Explica al cliente por qué no puede entrar y espera a que cuelgue.
+///
+/// Si se cortara con algo suyo sin leer, el sistema podría descartar el mensaje, y la app diría
+/// que no se puede conectar.
+async fn refuse(
+    socket: &mut WebSocket,
+    reason: Refusal,
+    limit: Option<NetworkLimit>,
+) -> anyhow::Result<()> {
+    send(socket, &ServerMessage::Refused { reason, limit }).await?;
+    let hung_up = async { while let Some(Ok(_)) = socket.recv().await {} };
+    let _ = timeout(REFUSED_TIMEOUT, hung_up).await;
+    Ok(())
 }
 
 async fn converse(socket: &mut WebSocket, rooms: &Rooms, entry: &Entry) -> anyhow::Result<()> {
