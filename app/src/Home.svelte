@@ -2,6 +2,8 @@
   import { findUpdate, installUpdate, openLog, setServer } from './api';
   import Face from './Face.svelte';
   import Icon from './Icon.svelte';
+  import { t } from './language.svelte';
+  import LanguageSwitch from './LanguageSwitch.svelte';
   import Logo from './Logo.svelte';
   import { describeFailure } from './texts';
   import ThemeSwitch from './ThemeSwitch.svelte';
@@ -37,15 +39,17 @@
   let nameInput = $state<HTMLInputElement>();
   let editing = $state(false);
   let draft = $state('');
-  let serverProblem = $state<string | null>(null);
+  let serverFailure = $state.raw<unknown>(null);
 
   let newVersion = $state<string | null>(null);
   let installing = $state(false);
-  let updateProblem = $state<string | null>(null);
+  let updateFailure = $state.raw<unknown>(null);
 
   let you = $state<HTMLElement>();
   /** Tu cara sigue al ratón. */
   let look = $state<[number, number]>([0, 0]);
+
+  const texts = $derived(t().home);
 
   void findUpdate().then((version) => (newVersion = version));
 
@@ -60,11 +64,11 @@
 
   async function install() {
     installing = true;
-    updateProblem = null;
+    updateFailure = null;
     try {
       await installUpdate();
     } catch (error) {
-      updateProblem = describeFailure(error);
+      updateFailure = error;
     }
     installing = false;
   }
@@ -81,7 +85,7 @@
 
   function edit() {
     draft = server;
-    serverProblem = null;
+    serverFailure = null;
     editing = true;
   }
 
@@ -91,7 +95,7 @@
       server = await setServer(draft);
       editing = false;
     } catch (error) {
-      serverProblem = describeFailure(error);
+      serverFailure = error;
     }
   }
 </script>
@@ -102,6 +106,7 @@
   <header>
     <Logo size={34} busy={entering} />
     <h1>SyncView</h1>
+    <span class="switch glass"><LanguageSwitch /></span>
     <span class="switch glass"><ThemeSwitch bind:theme /></span>
   </header>
 
@@ -118,12 +123,12 @@
     </div>
 
     <label class="name">
-      <span class="hidden">Tu nombre</span>
+      <span class="hidden">{texts.name}</span>
       <input
         bind:this={nameInput}
         bind:value={name}
         maxlength="24"
-        placeholder="¿Cómo te llamas?"
+        placeholder={texts.namePlaceholder}
         autocomplete="off"
         spellcheck="false"
         disabled={entering}
@@ -136,38 +141,38 @@
         disabled={entering}
         onclick={() => withName(oncreate)}
       >
-        Crear sala
+        {texts.create}
       </button>
-      <span class="muted">o</span>
+      <span class="muted">{texts.or}</span>
       <form class="field glass" onsubmit={join}>
         <input
           bind:value={invitation}
-          placeholder="Código o enlace"
-          aria-label="Código o enlace que te han pasado"
+          placeholder={texts.invitationPlaceholder}
+          aria-label={texts.invitation}
           autocomplete="off"
           spellcheck="false"
           disabled={entering}
         />
         <button class={{ primary: !!invitation }} disabled={entering || !invitation.trim()}>
-          Entrar <Icon name="arrow-right" size={16} />
+          {texts.join} <Icon name="arrow-right" size={16} />
         </button>
       </form>
     </div>
 
     <p class="status" role="status">
       {#if entering}
-        <span class="shimmer">
-          {waking ? 'Despertando el servidor…' : 'Conectando con el servidor…'}
-        </span>
-        <button class="link" onclick={oncancel}>Cancelar</button>
+        <span class="shimmer">{waking ? texts.waking : texts.connecting}</span>
+        <button class="link" onclick={oncancel}>{t().cancel}</button>
       {:else if problem}
         <span class="problem selectable">{problem}</span>
-      {:else if installing}
-        <span class="shimmer">Descargando la versión {newVersion}. La app se cerrará y volverá a abrirse…</span>
+      {:else if newVersion && installing}
+        <span class="shimmer">{texts.installing(newVersion)}</span>
       {:else if newVersion}
-        Hay una versión nueva, la {newVersion}.
-        <button class="link" onclick={install}>Actualizar</button>
-        {#if updateProblem}<span class="problem selectable">{updateProblem}</span>{/if}
+        {texts.newVersion(newVersion)}
+        <button class="link" onclick={install}>{texts.update}</button>
+        {#if updateFailure}
+          <span class="problem selectable">{describeFailure(updateFailure)}</span>
+        {/if}
       {/if}
     </p>
   </main>
@@ -177,19 +182,19 @@
       <form class="field server glass" onsubmit={save}>
         <input
           bind:value={draft}
-          aria-label="Dirección del servidor"
+          aria-label={texts.serverAddress}
           autocomplete="off"
           spellcheck="false"
           {@attach (input) => input.focus()}
         />
-        <button class="primary">Guardar</button>
-        <button type="button" onclick={() => (editing = false)}>Cancelar</button>
+        <button class="primary">{texts.save}</button>
+        <button type="button" onclick={() => (editing = false)}>{t().cancel}</button>
       </form>
-      {#if serverProblem}<p class="problem">{serverProblem}</p>{/if}
+      {#if serverFailure}<p class="problem">{describeFailure(serverFailure)}</p>{/if}
     {:else}
-      <span class="muted">Servidor: {server}</span>
-      <button class="link" onclick={edit} disabled={entering}>Cambiar</button>
-      <button class="link log" onclick={openLog}>Registro de errores</button>
+      <span class="muted">{texts.server(server)}</span>
+      <button class="link" onclick={edit} disabled={entering}>{texts.change}</button>
+      <button class="link log" onclick={openLog}>{texts.log}</button>
     {/if}
   </footer>
 </div>

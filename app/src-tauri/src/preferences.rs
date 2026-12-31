@@ -5,6 +5,7 @@ use std::io;
 use std::path::Path;
 
 use client::{InvalidAddress, ServerAddress};
+use player::Language;
 use protocol::Name;
 use serde::{Deserialize, Serialize};
 
@@ -25,6 +26,8 @@ pub struct Preferences {
     pub name: Option<Name>,
     /// Modo claro u oscuro.
     pub theme: ThemeChoice,
+    /// Idioma. Inglés mientras no se elija otro, sea cual sea el de Windows.
+    pub language: Language,
     /// Servidor elegido, si no es el de fábrica.
     server: Option<String>,
 }
@@ -88,6 +91,7 @@ mod tests {
         let mut preferences = Preferences {
             name: Some("Ana".parse().unwrap()),
             theme: ThemeChoice::Dark,
+            language: Language::Spanish,
             ..Preferences::default()
         };
         preferences.set_server(&"sync.example.com".parse().unwrap());
@@ -100,6 +104,15 @@ mod tests {
         fs::write(folder.join(FILE), "{").unwrap();
         assert_eq!(Preferences::load(&folder), Preferences::default());
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn preferences_without_a_language_are_still_valid() {
+        let old = r#"{ "name": "Ana", "theme": "dark", "server": "https://sync.example.com" }"#;
+        let preferences: Preferences = serde_json::from_str(old).unwrap();
+        assert_eq!(preferences.name, Some("Ana".parse().unwrap()));
+        assert_eq!(preferences.theme, ThemeChoice::Dark);
+        assert_eq!(preferences.language, Language::English);
     }
 
     #[test]

@@ -34,6 +34,7 @@ fn main() {
             commands::start_state,
             commands::set_server,
             commands::set_theme,
+            commands::set_language,
             commands::read_invitation,
             commands::enter,
             commands::leave,

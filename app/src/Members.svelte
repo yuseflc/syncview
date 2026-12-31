@@ -1,9 +1,12 @@
 <script lang="ts">
   import Face from './Face.svelte';
+  import { t } from './language.svelte';
   import { describeMember, formatDrift } from './texts';
   import type { Member, Room } from './types';
 
   const { room }: { room: Room } = $props();
+
+  const texts = $derived(t().room);
 
   /** Desvío que lleva la marca al extremo de la pista. */
   const EDGE_MS = 500;
@@ -15,8 +18,8 @@
     onLine(member) ? Math.max(-1, Math.min(1, (member.drift_ms ?? 0) / EDGE_MS)) : 0;
 
   function role({ id }: Member) {
-    if (id === room.you) return id === room.host ? 'tú, llevas la sala' : 'tú';
-    return id === room.host ? 'lleva la sala' : '';
+    if (id === room.you) return id === room.host ? texts.youHost : texts.you;
+    return id === room.host ? texts.host : '';
   }
 
   const isOff = (member: Member) =>
@@ -25,12 +28,12 @@
     room.media !== null && member.connected && member.player === 'loaded';
 </script>
 
-<section class={{ line: room.media }} aria-label="Quién está en la sala">
+<section class={{ line: room.media }} aria-label={texts.label}>
   {#if room.media}
     <div class="scale muted" aria-hidden="true">
-      <span>detrás</span>
-      <span>a la vez</span>
-      <span>delante</span>
+      <span>{texts.behind}</span>
+      <span>{texts.together}</span>
+      <span>{texts.ahead}</span>
     </div>
   {/if}
   <ul>

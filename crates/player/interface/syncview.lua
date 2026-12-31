@@ -34,6 +34,73 @@ local SOFT, WASH, TRACK, BUFFER = 0.72, 0.1, 0.18, 0.3
 -- glass.glsl difumina el vídeo debajo de estos paneles, como mucho.
 local MAX_PANELS = 9
 
+-- Todo lo que dice el reproductor, en cada idioma. Los nombres de las pistas van por el código que
+-- traen, de dos letras o de tres.
+local TEXTS = {
+    en = {
+        only_host = "Only %s can pause and skip",
+        languages = { es = "Spanish", en = "English", fr = "French", de = "German", it = "Italian",
+            pt = "Portuguese", ja = "Japanese", ko = "Korean", ca = "Catalan", zh = "Chinese", ru = "Russian",
+            ar = "Arabic" },
+        track = "Track %s",
+        no_subtitles = "No subtitles",
+        subtitles = "Subtitles",
+        audio = "Audio language",
+        mute = "Mute",
+        unmute = "Unmute",
+        muted = "Muted",
+        percent = "%d%%",
+        volume = "Volume: %d%%",
+        back = "Back 5 seconds",
+        forward = "Forward 5 seconds",
+        fullscreen = "Full screen",
+        windowed = "Exit full screen",
+        titles = {
+            idle = "No video yet",
+            needs_file = "You still need to choose the file",
+            loading = "Opening the video…",
+            failed = "Couldn’t open the video",
+        },
+        details = {
+            idle = "Add one from SyncView",
+            needs_file = "Choose it in SyncView",
+            failed = "SyncView shows the reason",
+        },
+    },
+    es = {
+        only_host = "Solo %s puede pausar y saltar",
+        languages = { es = "Español", en = "Inglés", fr = "Francés", de = "Alemán", it = "Italiano",
+            pt = "Portugués", ja = "Japonés", ko = "Coreano", ca = "Catalán", zh = "Chino", ru = "Ruso",
+            ar = "Árabe" },
+        track = "Pista %s",
+        no_subtitles = "Sin subtítulos",
+        subtitles = "Subtítulos",
+        audio = "Idioma del audio",
+        mute = "Silenciar",
+        unmute = "Activar el sonido",
+        muted = "Sin sonido",
+        percent = "%d %%",
+        volume = "Volumen: %d %%",
+        back = "Retroceder 5 segundos",
+        forward = "Avanzar 5 segundos",
+        fullscreen = "Pantalla completa",
+        windowed = "Salir de pantalla completa",
+        titles = {
+            idle = "Todavía no hay vídeo",
+            needs_file = "Falta elegir el archivo",
+            loading = "Abriendo el vídeo…",
+            failed = "No se ha podido abrir el vídeo",
+        },
+        details = {
+            idle = "Ponlo desde SyncView",
+            needs_file = "Elígelo en SyncView",
+            failed = "El motivo está en SyncView",
+        },
+    },
+}
+local SHORT_CODES = { spa = "es", eng = "en", fra = "fr", fre = "fr", deu = "de", ger = "de", ita = "it",
+    por = "pt", jpn = "ja", kor = "ko", cat = "ca", chi = "zh", zho = "zh", rus = "ru", ara = "ar" }
+
 -- Los mismos trazados que en app/src/faces.ts y app/src/Logo.svelte.
 local SHAPES = {
     { "M32 8C45.8 8 57 19.2 57 33C57 46.8 45.8 58 32 58C18.2 58 7 46.8 7 33C7 19.2 18.2 8 32 8Z", 32, 32 },
@@ -58,7 +125,9 @@ ruler.hidden, ruler.compute_bounds = true, true
 
 --- Estado -----------------------------------------------------------------------------------
 
-local room = { theme = "dark", can_control = true, host = "", waiting = "", state = "idle", members = {} }
+local room = { theme = "dark", language = "en", can_control = true, host = "", waiting = "", state = "idle",
+    members = {} }
+local texts = TEXTS.en
 local prop = {}
 local mouse = { x = -1, y = -1, inside = false, moved = 0 }
 local width, height, scale = 0, 0, 1
@@ -315,7 +384,7 @@ local function controlled(action)
         if room.can_control then
             action(...)
         else
-            say("Solo " .. room.host .. " puede pausar y saltar")
+            say(texts.only_host:format(room.host))
         end
     end
 end
@@ -324,17 +393,12 @@ local toggle = controlled(function() mp.commandv("cycle", "pause") end)
 local jump_back = controlled(function() mp.commandv("seek", -JUMP, "relative+exact") end)
 local jump_forward = controlled(function() mp.commandv("seek", JUMP, "relative+exact") end)
 
-local languages = { es = "Español", spa = "Español", en = "Inglés", eng = "Inglés", fr = "Francés",
-    fra = "Francés", fre = "Francés", de = "Alemán", deu = "Alemán", ger = "Alemán", it = "Italiano",
-    ita = "Italiano", pt = "Portugués", por = "Portugués", ja = "Japonés", jpn = "Japonés",
-    ko = "Coreano", kor = "Coreano", ca = "Catalán", cat = "Catalán", zh = "Chino", chi = "Chino",
-    zho = "Chino", ru = "Ruso", rus = "Ruso", ar = "Árabe", ara = "Árabe" }
-
 local function track_name(track, technical)
     local code = track.lang and track.lang:match("^%a+")
-    local language = code and (languages[code:lower()] or track.lang)
+    code = code and code:lower()
+    local language = code and (texts.languages[SHORT_CODES[code] or code] or track.lang)
     if language and track.title and not technical then return language .. ": " .. track.title end
-    return language or track.title or ("Pista " .. track.id)
+    return language or track.title or texts.track:format(track.id)
 end
 
 -- Pistas que se pueden elegir. yt-dlp da cada calidad de audio como una pista, con un título
@@ -369,7 +433,7 @@ local function open_menu(kind)
     local rows = {}
     local property = kind == "sub" and "sid" or "aid"
     if kind == "sub" then
-        rows[1] = { text = "Sin subtítulos", value = "no", chosen = true }
+        rows[1] = { text = texts.no_subtitles, value = "no", chosen = true }
     end
     for _, track in ipairs(tracks[kind]) do
         rows[#rows + 1] = { text = track.name, value = track.id, chosen = track.selected }
@@ -466,7 +530,7 @@ end
 local function volume(x, y, with_slider, above)
     local level, muted = prop["volume"] or 100, prop["mute"]
     local icon = (muted or level <= 0) and "muted" or level < 50 and "quiet" or "volume"
-    button("mute", x, y, icon, muted and "Activar el sonido" or "Silenciar",
+    button("mute", x, y, icon, muted and texts.unmute or texts.mute,
         function() mp.commandv("cycle", "mute") end, { above = above })
     if not with_slider then return end
     local left, w = x + 26 * scale, 76 * scale
@@ -482,7 +546,7 @@ local function volume(x, y, with_slider, above)
     if over then
         local r = 6 * scale
         box(left + done * w - r, y - r, 2 * r, 2 * r, r, paint(theme.ink) .. stroke(theme.card, 2))
-        hints = function() hint(left + done * w, above, string.format("%d %%", muted and 0 or level)) end
+        hints = function() hint(left + done * w, above, texts.percent:format(muted and 0 or level)) end
     end
 end
 
@@ -537,7 +601,7 @@ local function dock()
             box(middle + dx * s, row - 8 * s, 4.5 * s, 16 * s, 1.75 * s, paint(theme.card))
         end
     end
-    for _, side in ipairs({ { -1, "back", jump_back, "Retroceder 5 segundos" }, { 1, "forward", jump_forward, "Avanzar 5 segundos" } }) do
+    for _, side in ipairs({ { -1, "back", jump_back, texts.back }, { 1, "forward", jump_forward, texts.forward } }) do
         local cx = middle + side[1] * 50 * s
         button(side[2], cx, row, side[2], side[4], side[3], { size = 40, icon = 26, dim = dim, above = above })
         write(cx, row + 0.5 * s, 5, 10, BOLD, theme.ink, tostring(JUMP), dim and 0.4 or 1)
@@ -548,7 +612,7 @@ local function dock()
     local right = x + w - 34 * s
     local full = prop["fullscreen"]
     button("fullscreen", right, row, full and "minimize" or "maximize",
-        full and "Salir de pantalla completa" or "Pantalla completa",
+        full and texts.windowed or texts.fullscreen,
         function() mp.commandv("cycle", "fullscreen") end, { above = above })
     menu = menu and #tracks[menu.kind] > 0 and menu or nil
     for _, kind in ipairs({ "sub", "audio" }) do
@@ -556,7 +620,7 @@ local function dock()
             right = right - 40 * s
             local open = menu and menu.kind == kind
             button(kind, right, row, kind == "sub" and "captions" or "audio",
-                not open and (kind == "sub" and "Subtítulos" or "Idioma del audio") or nil,
+                not open and (kind == "sub" and texts.subtitles or texts.audio) or nil,
                 function() open_menu(kind) end, { active = open, above = above })
             if open then menu.x = right end
         end
@@ -675,18 +739,6 @@ local function announcement(now)
 end
 
 -- Sin imagen que enseñar, la ventana es del color del modo y la ocupa la mascota.
-local TITLES = {
-    idle = "Todavía no hay vídeo",
-    needs_file = "Falta elegir el archivo",
-    loading = "Abriendo el vídeo…",
-    failed = "No se ha podido abrir el vídeo",
-}
-local DETAILS = {
-    idle = "Ponlo desde SyncView",
-    needs_file = "Elígelo en SyncView",
-    failed = "El motivo está en SyncView",
-}
-
 local function curtain()
     local s = scale
     if prop["video-params"] then
@@ -702,9 +754,9 @@ local function curtain()
     local sound_only = prop["time-pos"] and room.state ~= "loading"
     local y = height / 2 - size * 0.8
     mascot((width - size) / 2, y, size, theme.page, room.state == "loading")
-    local title = not sound_only and TITLES[room.state] or prop["media-title"] or TITLES.loading
+    local title = not sound_only and texts.titles[room.state] or prop["media-title"] or texts.titles.loading
     write(width / 2, y + size + 28 * s, 5, 26, BOLD, theme.ink, fit(title, 26, BOLD, width - 64 * s))
-    local detail = not sound_only and DETAILS[room.state]
+    local detail = not sound_only and texts.details[room.state]
     if detail then write(width / 2, y + size + 58 * s, 5, 16, REGULAR, theme.ink, detail, SOFT) end
 end
 
@@ -890,7 +942,7 @@ end)
 
 local function volume_changed(_, before)
     if before == nil or shown > 0 then return end
-    say(prop["mute"] and "Sin sonido" or string.format("Volumen: %d %%", prop["volume"] or 0), 1.2)
+    say(prop["mute"] and texts.muted or texts.volume:format(prop["volume"] or 0), 1.2)
 end
 keep("volume", "number", volume_changed)
 keep("mute", "bool", volume_changed)
@@ -904,6 +956,13 @@ mp.observe_property("user-data/syncview", "native", function(_, value)
     if type(value) ~= "table" then return end
     for key, default in pairs(room) do
         if type(value[key]) == type(default) then room[key] = value[key] end
+    end
+    local chosen = TEXTS[room.language] or TEXTS.en
+    if chosen ~= texts then
+        texts = chosen
+        -- Lo que ya estaba escrito en el otro idioma.
+        notice, menu = nil, nil
+        sort_tracks(prop["track-list"])
     end
     refresh()
 end)

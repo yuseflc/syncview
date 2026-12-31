@@ -4,7 +4,8 @@
   interface Props {
     label: string;
     value: Value;
-    options: { value: Value; text: string; icon?: IconName }[];
+    /** Un icono o unas siglas (`short`) ocupan el sitio del texto, que se lee al señalarlos. */
+    options: { value: Value; text: string; icon?: IconName; short?: string }[];
     onchange: (value: Value) => void;
   }
 
@@ -24,7 +25,7 @@
 >
   <span class="thumb"></span>
   {#each options as option (option.value)}
-    <label title={option.icon ? option.text : undefined}>
+    <label title={option.icon || option.short ? option.text : undefined}>
       <input
         type="radio"
         name={id}
@@ -34,6 +35,9 @@
       />
       {#if option.icon}
         <Icon name={option.icon} size={15} />
+        <span class="hidden">{option.text}</span>
+      {:else if option.short}
+        <span aria-hidden="true">{option.short}</span>
         <span class="hidden">{option.text}</span>
       {:else}
         <span>{option.text}</span>

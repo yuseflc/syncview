@@ -1,9 +1,17 @@
 //! Avisos que se muestran sobre el vídeo, para quien lo ve a pantalla completa.
 
+use player::Language;
 use protocol::{MemberId, Snapshot};
 
+use crate::texts;
+
 /// Describe lo que han hecho los demás entre dos estados de la sala.
-pub(crate) fn describe(before: &Snapshot, after: &Snapshot, you: MemberId) -> Option<String> {
+pub(crate) fn describe(
+    before: &Snapshot,
+    after: &Snapshot,
+    you: MemberId,
+    language: Language,
+) -> Option<String> {
     let media = |room: &Snapshot| room.media.as_ref().map(|media| media.id);
     if before.playback.seq == after.playback.seq || media(before) != media(after) {
         return None;
@@ -17,9 +25,9 @@ pub(crate) fn describe(before: &Snapshot, after: &Snapshot, you: MemberId) -> Op
     let name = after.members.iter().find(|member| member.id == author)?;
     let name = name.name.as_ref();
     Some(match (before.wants_to_play, after.wants_to_play) {
-        (true, false) => format!("{name} ha pausado"),
-        (false, true) => format!("{name} ha reanudado"),
-        _ => format!("{name} ha saltado a {}", clock(after.playback.position)),
+        (true, false) => texts::paused(name, language),
+        (false, true) => texts::resumed(name, language),
+        _ => texts::jumped(name, &clock(after.playback.position), language),
     })
 }
 
@@ -85,27 +93,38 @@ pub(crate) mod tests {
         let before = playing();
         let paused = changed(&before, false, false, 5.0);
         let sought = changed(&before, true, true, 3723.4);
-        let luis = MemberId(2);
-        assert_eq!(describe(&before, &paused, luis).unwrap(), "Ana ha pausado");
-        assert_eq!(
-            describe(&paused, &changed(&paused, true, true, 5.0), luis).unwrap(),
-            "Ana ha reanudado"
-        );
-        assert_eq!(
-            describe(&before, &sought, luis).unwrap(),
-            "Ana ha saltado a 1:02:03"
-        );
-        assert_eq!(describe(&before, &paused, MemberId(1)), None);
-        assert_eq!(describe(&before, &before, luis), None);
+        let resumed = changed(&paused, true, true, 5.0);
+        for (language, texts) in [
+            (
+                Language::English,
+                ["Ana paused", "Ana resumed", "Ana skipped to 1:02:03"],
+            ),
+            (
+                Language::Spanish,
+                [
+                    "Ana ha pausado",
+                    "Ana ha reanudado",
+                    "Ana ha saltado a 1:02:03",
+                ],
+            ),
+        ] {
+            let seen = |before, after, you| describe(before, after, MemberId(you), language);
+            assert_eq!(seen(&before, &paused, 2).unwrap(), texts[0]);
+            assert_eq!(seen(&paused, &resumed, 2).unwrap(), texts[1]);
+            assert_eq!(seen(&before, &sought, 2).unwrap(), texts[2]);
+            assert_eq!(seen(&before, &paused, 1), None);
+            assert_eq!(seen(&before, &before, 2), None);
+        }
     }
 
     #[test]
     fn waits_are_not_attributed_to_anyone() {
+        let seen = |before, after| describe(before, after, MemberId(2), Language::English);
         let before = playing();
         let waiting = changed(&before, true, false, 5.0);
-        assert_eq!(describe(&before, &waiting, MemberId(2)), None);
+        assert_eq!(seen(&before, &waiting), None);
         // El final de la espera no se atribuye a quien pulsó reproducir hace rato.
         let resumed = changed(&waiting, true, true, 5.0);
-        assert_eq!(describe(&waiting, &resumed, MemberId(2)), None);
+        assert_eq!(seen(&waiting, &resumed), None);
     }
 }

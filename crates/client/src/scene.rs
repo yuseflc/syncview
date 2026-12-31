@@ -1,8 +1,9 @@
 //! Traduce el estado de la sala a lo que se dibuja sobre el vídeo.
 
-use player::{Face, Mood, Scene, Screen, Theme};
+use player::{Face, Language, Mood, Scene, Screen, Theme};
 use protocol::{FileCheck, Member, MemberId, PlayerStatus, Snapshot};
 
+use crate::texts;
 use crate::view::PlayerState;
 
 pub(crate) fn describe(
@@ -11,6 +12,7 @@ pub(crate) fn describe(
     can_control: bool,
     player: &PlayerState,
     theme: Theme,
+    language: Language,
 ) -> Scene {
     let host = room.members.iter().find(|member| member.id == room.host);
     let faces = room.members.iter().map(|member| Face {
@@ -19,6 +21,7 @@ pub(crate) fn describe(
     });
     Scene {
         theme,
+        language,
         state: match player {
             PlayerState::Idle | PlayerState::Closed => Screen::Idle,
             PlayerState::NeedsFile => Screen::NeedsFile,
@@ -28,7 +31,7 @@ pub(crate) fn describe(
         },
         can_control,
         host: host.map_or_else(String::new, |host| host.name.as_ref().to_owned()),
-        waiting: waiting_for(room, you),
+        waiting: waiting_for(room, you, language),
         members: faces.collect(),
     }
 }
@@ -49,7 +52,7 @@ fn mood(member: &Member) -> Mood {
 }
 
 /// Aviso con los demás a los que se espera. Vacío si no se espera a nadie.
-fn waiting_for(room: &Snapshot, you: MemberId) -> String {
+fn waiting_for(room: &Snapshot, you: MemberId, language: Language) -> String {
     if !room.wants_to_play || room.playback.playing {
         return String::new();
     }
@@ -64,7 +67,7 @@ fn waiting_for(room: &Snapshot, you: MemberId) -> String {
     if names.is_empty() {
         return String::new();
     }
-    format!("Esperando a {}", names.join(", "))
+    texts::waiting(&names, language)
 }
 
 #[cfg(test)]
@@ -74,14 +77,15 @@ mod tests {
 
     #[test]
     fn waiting_names_whoever_is_loading() {
+        let waiting = |room: &Snapshot, you| waiting_for(room, MemberId(you), Language::English);
         let mut room = playing();
         room.members[1].player = PlayerStatus::Loading;
-        assert_eq!(waiting_for(&room, MemberId(1)), "");
+        assert_eq!(waiting(&room, 1), "");
         room.playback.playing = false;
-        assert_eq!(waiting_for(&room, MemberId(1)), "Esperando a Luis");
-        assert_eq!(waiting_for(&room, MemberId(2)), "");
+        assert_eq!(waiting(&room, 1), "Waiting for Luis");
+        assert_eq!(waiting(&room, 2), "");
         room.wants_to_play = false;
-        assert_eq!(waiting_for(&room, MemberId(1)), "");
+        assert_eq!(waiting(&room, 1), "");
     }
 
     #[test]

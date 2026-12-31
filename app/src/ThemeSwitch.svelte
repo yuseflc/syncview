@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './language.svelte';
   import Segmented from './Segmented.svelte';
   import { choose } from './theme';
   import type { Theme } from './types';
@@ -12,12 +13,12 @@
 </script>
 
 <Segmented
-  label="Aspecto"
+  label={t().theme.label}
   value={theme}
   options={[
-    { value: 'light', text: 'Claro', icon: 'sun' },
-    { value: 'system', text: 'Como Windows', icon: 'monitor' },
-    { value: 'dark', text: 'Oscuro', icon: 'moon' },
+    { value: 'light', text: t().theme.light, icon: 'sun' },
+    { value: 'system', text: t().theme.system, icon: 'monitor' },
+    { value: 'dark', text: t().theme.dark, icon: 'moon' },
   ]}
   onchange={change}
 />

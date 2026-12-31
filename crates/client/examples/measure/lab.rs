@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use client::{Session, Settings, View};
-use player::{Ipc, Theme, Tools};
+use player::{Ipc, Language, Theme, Tools};
 use protocol::{RoomCode, Snapshot};
 use serde_json::json;
 use tokio::net::TcpListener;
@@ -74,6 +74,7 @@ pub async fn join(
         name: name.parse()?,
         tools: tools()?,
         theme: Theme::Dark,
+        language: Language::English,
         mpv_args: vec![
             OsString::from("--mute=yes"),
             OsString::from(format!("--geometry={geometry}")),

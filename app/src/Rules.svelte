@@ -1,30 +1,32 @@
 <script lang="ts">
   import { act } from './api';
+  import { t } from './language.svelte';
   import Segmented from './Segmented.svelte';
   import type { Control, Room } from './types';
 
   const { room }: { room: Room } = $props();
 
+  const texts = $derived(t().rules);
   const host = $derived(room.members.find((member) => member.id === room.host)?.name);
-  const choices: { value: Control; text: string }[] = [
-    { value: 'everyone', text: 'Todos' },
-    { value: 'host', text: 'Solo yo' },
-  ];
+  const choices = $derived<{ value: Control; text: string }[]>([
+    { value: 'everyone', text: texts.everyone },
+    { value: 'host', text: texts.onlyMe },
+  ]);
 </script>
 
-<section aria-label="Normas de la sala">
+<section aria-label={texts.label}>
   {#if room.host === room.you}
     <div class="rule">
-      <span>Pueden pausar y saltar</span>
+      <span>{texts.control}</span>
       <Segmented
-        label="Pueden pausar y saltar"
+        label={texts.control}
         value={room.control}
         options={choices}
         onchange={(control) => act({ type: 'set_control', control })}
       />
     </div>
     <label class="rule">
-      Parar si a alguien se le queda cargando
+      {texts.wait}
       <input
         type="checkbox"
         role="switch"
@@ -34,8 +36,7 @@
     </label>
   {:else}
     <p class="muted">
-      {room.control === 'everyone' ? 'Todos pueden' : `Solo ${host} puede`} pausar y saltar. La sala
-      {room.wait ? 'para' : 'no para'} si a alguien se le queda cargando.
+      {texts.summary(room.control === 'everyone' ? null : (host ?? t().someoneGone), room.wait)}
     </p>
   {/if}
 </section>

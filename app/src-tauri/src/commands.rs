@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 
 use client::{InvalidAddress, Invitation, ServerAddress, Session, Settings, View};
-use player::Tools;
+use player::{Language, Tools};
 use protocol::{ChatText, Control, InvalidMedia, MediaUrl, Name, RoomCode};
 use serde::{Deserialize, Serialize};
 use tauri::path::BaseDirectory;
@@ -95,6 +95,7 @@ pub struct StartState {
     name: Option<Name>,
     server: String,
     theme: ThemeChoice,
+    language: Language,
     view: Option<View>,
     invitation: Option<String>,
 }
@@ -111,6 +112,7 @@ pub async fn start_state(
         server: preferences.server()?.to_string(),
         name: preferences.name,
         theme: preferences.theme,
+        language: preferences.language,
         view: room.view().await,
         invitation: pending.take(),
     })
@@ -129,6 +131,19 @@ pub async fn set_server(app: AppHandle, server: String) -> Result<String, Proble
 pub async fn set_theme(window: WebviewWindow, theme: ThemeChoice) -> Result<(), Problem> {
     update_preferences(window.app_handle(), |preferences| preferences.theme = theme)?;
     theme::apply(&window, theme);
+    Ok(())
+}
+
+/// Cambia el idioma de la app y del reproductor.
+#[tauri::command]
+pub async fn set_language(
+    app: AppHandle,
+    room: State<'_, CurrentRoom>,
+    language: Language,
+) -> Result<(), Problem> {
+    update_preferences(&app, |preferences| preferences.language = language)?;
+    room.with(async |session| session.set_language(language).await)
+        .await;
     Ok(())
 }
 
@@ -182,6 +197,7 @@ pub async fn enter(
         name,
         tools: tools(app)?,
         theme: theme::for_player(window.theme()?),
+        language: preferences.language,
         mpv_args: Vec::new(),
         allow_local_links: false,
     };
@@ -293,13 +309,18 @@ async fn with_file(
     room: &CurrentRoom,
     action: impl AsyncFnOnce(&Session, PathBuf) -> io::Result<()>,
 ) -> Result<(), Problem> {
+    let folder = window.app_handle().path().app_config_dir()?;
+    let (videos, all) = match Preferences::load(&folder).language {
+        Language::English => ("Videos", "All files"),
+        Language::Spanish => ("Vídeos", "Todos los archivos"),
+    };
     let (sender, chosen) = oneshot::channel();
     window
         .dialog()
         .file()
         .set_parent(window)
-        .add_filter("Vídeos", VIDEO_EXTENSIONS)
-        .add_filter("Todos los archivos", &["*"])
+        .add_filter(videos, VIDEO_EXTENSIONS)
+        .add_filter(all, &["*"])
         .pick_file(|path| {
             let _ = sender.send(path);
         });

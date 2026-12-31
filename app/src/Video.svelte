@@ -1,6 +1,7 @@
 <script lang="ts">
   import { act, openUrl, shareFile, updateDownloader, useFile } from './api';
   import Icon from './Icon.svelte';
+  import { t } from './language.svelte';
   import { describeFailure, formatSize } from './texts';
   import Transfer from './Transfer.svelte';
   import type { Room, View } from './types';
@@ -15,15 +16,18 @@
   let url = $state('');
   let changing = $state(false);
   let refreshing = $state(false);
-  let problem = $state<string | null>(null);
+  let failure = $state.raw<unknown>(null);
 
   const media = $derived(room.media?.media ?? null);
   const player = $derived(view.player);
   const mine = $derived(room.media?.owner === room.you);
-  const ownerName = $derived(nameOf(room.media?.owner) ?? 'alguien que ya no está');
+  const texts = $derived(t().video);
+  const owner = $derived(nameOf(room.media?.owner) ?? null);
+  const ownerName = $derived(owner ?? t().someoneGone);
   const title = $derived(
-    media?.kind === 'file' ? media.name : (player.title ?? 'Abriendo el vídeo…'),
+    media?.kind === 'file' ? media.name : (player.title ?? texts.opening),
   );
+  const site = $derived(media?.kind === 'url' ? new URL(media.url).hostname : null);
   const choosing = $derived(room.can_control && (changing || !media));
 
   function nameOf(id: number | undefined) {
@@ -31,12 +35,12 @@
   }
 
   async function attempt(action: () => Promise<void>) {
-    problem = null;
+    failure = null;
     try {
       await action();
       return true;
     } catch (error) {
-      problem = describeFailure(error);
+      failure = error;
       return false;
     }
   }
@@ -61,25 +65,23 @@
   }
 </script>
 
-<section aria-label="Vídeo">
+<section aria-label={texts.label}>
   {#if media}
     <div class="title">
       <div>
         <h1 {title}>{title}</h1>
-        <p class="muted">
-          {mine ? 'Lo has puesto tú' : `Lo ha puesto ${ownerName}`}{media.kind === 'url' ? `, de ${new URL(media.url).hostname}` : ''}
-        </p>
+        <p class="muted">{mine ? texts.yours(site) : texts.addedBy(ownerName, site)}</p>
       </div>
       {#if room.can_control && !changing}
-        <button onclick={() => (changing = true)}>Cambiar vídeo</button>
+        <button onclick={() => (changing = true)}>{texts.change}</button>
       {/if}
     </div>
   {:else if room.can_control}
-    <h1>¿Qué vais a ver?</h1>
+    <h1>{texts.choose}</h1>
   {:else}
     <div>
-      <h1>Todavía no hay vídeo</h1>
-      <p class="muted">Lo elige {nameOf(room.host)}, que lleva la sala.</p>
+      <h1>{texts.none}</h1>
+      <p class="muted">{texts.hostChooses(nameOf(room.host) ?? t().someoneGone)}</p>
     </div>
   {/if}
 
@@ -90,17 +92,17 @@
         <input
           bind:value={url}
           type="text"
-          placeholder="Enlace de YouTube, Twitch, un MP4…"
-          aria-label="Enlace del vídeo"
+          placeholder={texts.linkPlaceholder}
+          aria-label={texts.link}
           autocomplete="off"
           spellcheck="false"
           {@attach (input) => input.focus()}
         />
-        <button class="primary" disabled={!url.trim()}>Poner</button>
+        <button class="primary" disabled={!url.trim()}>{texts.open}</button>
       </form>
-      <button class="file" onclick={share}><Icon name="file" /> Elegir un archivo</button>
+      <button class="file" onclick={share}><Icon name="file" /> {texts.chooseFile}</button>
       {#if media}
-        <button class="link" onclick={() => (changing = false)}>Cancelar</button>
+        <button class="link" onclick={() => (changing = false)}>{t().cancel}</button>
       {/if}
     </div>
   {/if}
@@ -109,72 +111,63 @@
     {#if player.state.kind === 'needs_file' && media.kind === 'file'}
       <div class="state">
         {#if media.source}
-          <p>
-            Es un archivo de {formatSize(media.size)}. Elige tu copia o míralo desde el equipo de
-            {ownerName}, sin descargarlo entero. Cada uno sabrá la dirección IP del otro.
-          </p>
+          <p>{texts.offered(formatSize(media.size), owner)}</p>
           <div class="choices">
-            <button onclick={() => attempt(useFile)}>Elegir mi copia</button>
+            <button onclick={() => attempt(useFile)}>{texts.chooseCopy}</button>
             <button
               class="primary"
               onclick={() => act({ type: 'receive' })}
               disabled={player.transfer.kind === 'starting'}
             >
-              Verlo desde su equipo
+              {texts.receive}
             </button>
           </div>
         {:else}
-          <p>
-            Es un archivo de {formatSize(media.size)}. Elige tu copia o pide a {ownerName} que te lo
-            envíe desde su app.
-          </p>
-          <button class="primary" onclick={() => attempt(useFile)}>Elegir mi copia</button>
+          <p>{texts.missing(formatSize(media.size), ownerName)}</p>
+          <button class="primary" onclick={() => attempt(useFile)}>{texts.chooseCopy}</button>
         {/if}
         {#if player.transfer.kind === 'failed'}
           <p class="detail problem selectable">
-            No se ha podido conectar con {ownerName}. {player.transfer.detail}
+            {texts.noConnection(ownerName, player.transfer.detail)}
           </p>
         {/if}
       </div>
     {:else if player.state.kind === 'closed'}
       <div class="state">
-        <p>Has cerrado el reproductor.</p>
-        <button class="primary" onclick={() => act({ type: 'open_player' })}>Volver a abrirlo</button>
+        <p>{texts.closed}</p>
+        <button class="primary" onclick={() => act({ type: 'open_player' })}>{texts.reopen}</button>
       </div>
     {:else if player.state.kind === 'failed'}
       <div class="state">
-        <p class="problem">No se ha podido abrir el vídeo.</p>
+        <p class="problem">{texts.failed}</p>
         <div class="choices">
           {#if media.kind === 'url'}
             <button onclick={refresh} disabled={refreshing}>
-              {refreshing ? 'Actualizando…' : 'Actualizar yt-dlp y reintentar'}
+              {refreshing ? texts.updating : texts.updateAndRetry}
             </button>
           {/if}
           <button class="primary" onclick={() => act({ type: 'open_player' })}>
-            Volver a intentarlo
+            {texts.retry}
           </button>
         </div>
         <p class="detail muted selectable">{player.state.detail}</p>
       </div>
     {:else if player.check?.result === 'different'}
       <div class="state">
-        <p class="problem">
-          Tu archivo no es igual que el de {ownerName}. Si es otra versión, puede que no veáis lo
-          mismo a la vez.
-        </p>
-        <button onclick={() => attempt(useFile)}>Elegir otro</button>
+        <p class="problem">{texts.different(owner)}</p>
+        <button onclick={() => attempt(useFile)}>{texts.chooseAnother}</button>
       </div>
     {:else if player.check?.result === 'checking'}
-      <p class="muted">Comprobando que todos tenéis el mismo archivo: {player.check.percent} %</p>
+      <p class="muted">{texts.checking(player.check.percent)}</p>
     {:else if player.check?.result === 'same' && room.media?.owner !== room.you}
-      <p class="muted">Tu archivo es idéntico.</p>
+      <p class="muted">{texts.same}</p>
     {/if}
     {#if media.kind === 'file' && (mine || player.transfer.kind === 'receiving')}
       <Transfer transfer={player.transfer} {room} onown={() => attempt(useFile)} />
     {/if}
   {/if}
 
-  {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+  {#if failure}<p class="problem" role="alert">{describeFailure(failure)}</p>{/if}
 </section>
 
 <style>

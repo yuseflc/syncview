@@ -9,6 +9,7 @@ mod link;
 mod notices;
 mod scene;
 mod session;
+mod texts;
 mod view;
 
 pub use address::{InvalidAddress, Invitation, ServerAddress};

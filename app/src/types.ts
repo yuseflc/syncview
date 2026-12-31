@@ -92,11 +92,13 @@ export type Problem =
   | { kind: 'file' | 'update' | 'installation'; detail: string };
 
 export type Theme = 'light' | 'dark' | 'system';
+export type Language = 'en' | 'es';
 
 export interface StartState {
   name: string | null;
   server: string;
   theme: Theme;
+  language: Language;
   view: View | null;
   invitation: string | null;
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
+  import { t } from './language.svelte';
+
   interface Props {
     title: string;
     accept: string;
@@ -18,7 +20,7 @@
   <h2 id="question">{title}</h2>
   {@render children()}
   <div class="answers">
-    <button onclick={oncancel}>Cancelar</button>
+    <button onclick={oncancel}>{t().cancel}</button>
     <button class="primary" onclick={onaccept}>{accept}</button>
   </div>
 </dialog>

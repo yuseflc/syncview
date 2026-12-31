@@ -1,5 +1,6 @@
 <script lang="ts">
   import { act } from './api';
+  import { t } from './language.svelte';
   import { slowFor } from './texts';
   import type { Room, Transfer } from './types';
 
@@ -11,8 +12,11 @@
 
   const { transfer, room, onown }: Props = $props();
 
+  const texts = $derived(t().transfer);
   const slow = $derived(slowFor(room));
-  const owner = $derived(room.members.find((member) => member.id === room.media?.owner)?.name);
+  const owner = $derived(
+    room.members.find((member) => member.id === room.media?.owner)?.name ?? null,
+  );
   const send = (sending: boolean) => act({ type: 'set_sending', sending });
 </script>
 
@@ -20,33 +24,25 @@
 <div class="state">
   {#if transfer.kind === 'receiving'}
     {#if transfer.slow}
-      <p class="problem">
-        El archivo llega más despacio de lo que pide el vídeo, así que habrá parones. Si puedes,
-        consigue tu propia copia.
-      </p>
+      <p class="problem">{texts.slow}</p>
     {:else}
-      <p class="muted">Lo estás viendo desde el equipo de {owner}.</p>
+      <p class="muted">{texts.receiving(owner)}</p>
     {/if}
-    <button onclick={onown}>Ya tengo mi copia</button>
+    <button onclick={onown}>{texts.haveCopy}</button>
   {:else if transfer.kind === 'sending'}
     {#if slow}
-      <p class="problem">
-        A {slow} le llega demasiado despacio: tu subida no da para este vídeo.
-      </p>
+      <p class="problem">{texts.slowFor(slow)}</p>
     {:else}
-      <p class="muted">Quien no tenga el archivo puede verlo desde tu equipo.</p>
+      <p class="muted">{texts.sending}</p>
     {/if}
-    <button onclick={() => send(false)}>Dejar de enviarlo</button>
+    <button onclick={() => send(false)}>{texts.stop}</button>
   {:else}
-    <p class="muted">
-      ¿A alguien le falta el archivo? Puede verlo desde tu equipo. Os conectáis directamente, así
-      que cada uno sabrá la dirección IP del otro.
-    </p>
+    <p class="muted">{texts.offer}</p>
     <button onclick={() => send(true)} disabled={transfer.kind === 'starting'}>
-      {transfer.kind === 'starting' ? 'Preparando…' : 'Enviarlo'}
+      {transfer.kind === 'starting' ? texts.starting : texts.start}
     </button>
     {#if transfer.kind === 'failed'}
-      <p class="detail problem selectable">No se ha podido preparar el envío. {transfer.detail}</p>
+      <p class="detail problem selectable">{texts.failed(transfer.detail)}</p>
     {/if}
   {/if}
 </div>

@@ -1,11 +1,44 @@
 // Pantallas de ejemplo para diseñar en un navegador, sin la parte Rust: `pnpm dev` y elegir
 // una con #inicio, #vacia, #reproduciendo, #esperando, #archivo, #ofrecido, #recibiendo, #enviando,
 // #distinto, #fallo o #corte. Al crear una sala o entrar, el servidor nunca termina de despertar.
+// Salen en inglés; con ?es delante de la almohadilla, en español: `/?es#reproduciendo`.
 
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 
-import type { Action, ChatLine, Member, Room, StartState, View } from './types';
+import type { Action, ChatLine, Language, Member, Room, StartState, View } from './types';
+
+const language: Language = new URLSearchParams(location.search).has('es') ? 'es' : 'en';
+
+/** Lo que en una sala de verdad escribirían las personas, en cada idioma. */
+const SAMPLES: Record<
+  Language,
+  { server: string; otherServer: string; film: string; talk: ChatLine[] }
+> = {
+  en: {
+    server: 'https://sync.example.com',
+    otherServer: 'https://other.example.org',
+    film: 'Day for Night (1973).mkv',
+    talk: [
+      { from: 2, name: 'Luis', text: 'Is everyone here?' },
+      { from: 2, name: 'Luis', text: 'I’ve got popcorn' },
+      { from: 1, name: 'Ana', text: 'I’m here, start whenever you like' },
+      { from: 3, name: 'Marta', text: 'One second, it’s still loading and my connection isn’t great…' },
+    ],
+  },
+  es: {
+    server: 'https://sync.ejemplo.com',
+    otherServer: 'https://otro.ejemplo.org',
+    film: 'La noche americana (1973).mkv',
+    talk: [
+      { from: 2, name: 'Luis', text: '¿Ya estáis todos?' },
+      { from: 2, name: 'Luis', text: 'Tengo palomitas' },
+      { from: 1, name: 'Ana', text: 'Yo sí, dale cuando quieras' },
+      { from: 3, name: 'Marta', text: 'Un segundo, que se me está cargando y mi conexión va como va…' },
+    ],
+  },
+};
+const sample = SAMPLES[language];
 
 const member = (id: number, name: string, changes: Partial<Member> = {}): Member => ({
   id,
@@ -20,7 +53,7 @@ const member = (id: number, name: string, changes: Partial<Member> = {}): Member
 });
 
 const url = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
-const film = { kind: 'file', name: 'La noche americana (1973).mkv', size: 4_831_838_208 } as const;
+const film = { kind: 'file', name: sample.film, size: 4_831_838_208 } as const;
 
 const people = [
   member(1, 'Ana', { drift_ms: 5, ready: true }),
@@ -34,7 +67,7 @@ function view(room: Partial<Room>, changes: Partial<View> = {}, player: Partial<
     ended: null,
     room: {
       code: 'K7M2P-9XQ4T',
-      invitation: 'https://sync.ejemplo.com/j/K7M2P-9XQ4T',
+      invitation: `${sample.server}/j/K7M2P-9XQ4T`,
       you: 1,
       can_control: true,
       clock: { state: 'paused', position: 754 },
@@ -116,26 +149,20 @@ const scenes: Record<string, () => View | null> = {
 
 const waking = (): View => ({ ...view({}, { link: 'waking' }, idle), room: null });
 
-const talk: ChatLine[] = [
-  { from: 2, name: 'Luis', text: '¿Ya estáis todos?' },
-  { from: 2, name: 'Luis', text: 'Tengo palomitas' },
-  { from: 1, name: 'Ana', text: 'Yo sí, dale cuando quieras' },
-  { from: 3, name: 'Marta', text: 'Un segundo, que se me está cargando y mi conexión va como va…' },
-];
-
 export function usePreview() {
   window.addEventListener('hashchange', () => location.reload());
   const scene = scenes[location.hash.slice(1)] ?? scenes.inicio;
   const start: StartState = {
     name: 'Ana',
-    server: 'https://sync.ejemplo.com',
+    server: sample.server,
     theme: 'system',
+    language,
     view: scene?.() ?? null,
     invitation: null,
   };
   const you = start.view?.room?.you;
   if (you && location.hash !== '#vacia') {
-    setTimeout(() => talk.forEach((line) => void emit('chat', line)), 100);
+    setTimeout(() => sample.talk.forEach((line) => void emit('chat', line)), 100);
   }
   const answer = (command: string, payload: unknown) => {
     if (command === 'act') {
@@ -146,7 +173,7 @@ export function usePreview() {
     if (command === 'start_state') return start;
     if (command === 'set_server') return (payload as { server: string }).server;
     if (command === 'find_update') return null;
-    if (command === 'read_invitation') return { code: 'K7M2P-9XQ4T', other_server: 'https://otro.ejemplo.org' };
+    if (command === 'read_invitation') return { code: 'K7M2P-9XQ4T', other_server: sample.otherServer };
     if (!command.startsWith('plugin:')) console.info(command, payload);
     return undefined;
   };

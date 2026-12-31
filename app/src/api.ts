@@ -3,11 +3,20 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 
-import type { Action, ChatLine, Invitation, StartState, Theme, View } from './types';
+import type {
+  Action,
+  ChatLine,
+  Invitation,
+  Language,
+  StartState,
+  Theme,
+  View,
+} from './types';
 
 export const startState = () => invoke<StartState>('start_state');
 export const setServer = (server: string) => invoke<string>('set_server', { server });
 export const setTheme = (theme: Theme) => invoke<void>('set_theme', { theme });
+export const setLanguage = (language: Language) => invoke<void>('set_language', { language });
 export const readInvitation = (text: string) => invoke<Invitation>('read_invitation', { text });
 export const enter = (name: string, code: string | null, server: string | null) =>
   invoke<void>('enter', { name, code, server });

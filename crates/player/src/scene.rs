@@ -1,6 +1,6 @@
 //! Lo que la ventana del vídeo sabe de la sala. Lo dibuja `interface/syncview.lua`.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Colores de la ventana.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -10,6 +10,18 @@ pub enum Theme {
     Light,
     /// Paneles negros.
     Dark,
+}
+
+/// Idioma de los textos.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Language {
+    /// Inglés.
+    #[default]
+    #[serde(rename = "en")]
+    English,
+    /// Español.
+    #[serde(rename = "es")]
+    Spanish,
 }
 
 /// Qué se ve cuando no hay imagen.
@@ -58,6 +70,8 @@ pub struct Face {
 pub struct Scene {
     /// Colores.
     pub theme: Theme,
+    /// Idioma.
+    pub language: Language,
     /// Situación del vídeo en este equipo.
     pub state: Screen,
     /// Este usuario puede pausar y saltar.

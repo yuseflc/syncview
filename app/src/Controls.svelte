@@ -1,6 +1,7 @@
 <script lang="ts">
   import { act } from './api';
   import Icon from './Icon.svelte';
+  import { t } from './language.svelte';
   import { formatTime } from './texts';
   import type { Room, View } from './types';
 
@@ -13,6 +14,7 @@
   /** Posición elegida mientras se arrastra la barra. */
   let dragged = $state<number | null>(null);
 
+  const texts = $derived(t().controls);
   const duration = $derived(view.player.duration);
   const position = $derived.by(() => {
     if (dragged !== null) return dragged;
@@ -22,7 +24,7 @@
   });
   const enabled = $derived(room.can_control && room.media !== null);
   const you = $derived(room.members.find((member) => member.id === room.you));
-  const toggleText = $derived(room.wants_to_play ? 'Pausar' : 'Reproducir');
+  const toggleText = $derived(room.wants_to_play ? texts.pause : texts.play);
 
   $effect(() => {
     if (room.clock.state !== 'playing') return;
@@ -83,7 +85,7 @@
   </svg>
 {/snippet}
 
-<section aria-label="Reproducción">
+<section aria-label={texts.label}>
   <div class="timeline">
     <span class="time">{formatTime(position)}</span>
     <input
@@ -94,9 +96,9 @@
       step="1"
       value={duration === null ? 0 : position}
       disabled={!enabled || duration === null}
-      aria-label="Posición"
+      aria-label={texts.position}
       aria-valuetext={formatTime(position)}
-      title="Flechas: 5 segundos o 1 minuto"
+      title={texts.arrows}
       style:--done={duration ? position / duration : 0}
       oninput={(event) => (dragged = event.currentTarget.valueAsNumber)}
       onchange={seek}
@@ -109,8 +111,8 @@
       class="jump"
       disabled={!enabled}
       onclick={() => jump(-SHORT_JUMP)}
-      aria-label="Retroceder 5 segundos"
-      title="Retroceder 5 segundos (←)"
+      aria-label={texts.back}
+      title="{texts.back} (←)"
     >
       {@render jumpIcon(true)}
     </button>
@@ -119,7 +121,7 @@
       disabled={!enabled}
       onclick={toggle}
       aria-label={toggleText}
-      title="{toggleText} (espacio)"
+      title="{toggleText} ({texts.space})"
     >
       <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
         {#if room.wants_to_play}
@@ -134,8 +136,8 @@
       class="jump"
       disabled={!enabled}
       onclick={() => jump(SHORT_JUMP)}
-      aria-label="Avanzar 5 segundos"
-      title="Avanzar 5 segundos (→)"
+      aria-label={texts.forward}
+      title="{texts.forward} (→)"
     >
       {@render jumpIcon(false)}
     </button>
@@ -146,7 +148,7 @@
       onclick={() => act({ type: 'set_ready', ready: !you?.ready })}
     >
       {#if you?.ready}<Icon name="check" size={16} />{/if}
-      Estoy listo
+      {texts.ready}
     </button>
   </div>
 </section>

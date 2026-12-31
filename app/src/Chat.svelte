@@ -2,10 +2,12 @@
   import { act } from './api';
   import Face from './Face.svelte';
   import Icon from './Icon.svelte';
+  import { t } from './language.svelte';
   import type { ChatLine, Room } from './types';
 
   const { lines, room }: { lines: ChatLine[]; room: Room } = $props();
 
+  const texts = $derived(t().chat);
   let text = $state('');
 
   /** Lo que alguien escribe seguido va junto, bajo una sola cara. */
@@ -32,7 +34,7 @@
   }
 </script>
 
-<aside class="glass" aria-label="Chat">
+<aside class="glass" aria-label={texts.label}>
   <div class="lines" role="log" {@attach keepAtEnd}>
     {#each turns as turn, index (index)}
       <div class={['turn', { mine: turn.from === room.you }]}>
@@ -47,7 +49,7 @@
         {/each}
       </div>
     {:else}
-      <p class="empty muted">Lo que escribáis aquí también sale encima del vídeo.</p>
+      <p class="empty muted">{texts.empty}</p>
     {/each}
   </div>
   <form class="field" onsubmit={send}>
@@ -55,11 +57,11 @@
       id="message"
       bind:value={text}
       maxlength="500"
-      placeholder="Escribe a la sala"
-      aria-label="Mensaje"
+      placeholder={texts.placeholder}
+      aria-label={texts.message}
       autocomplete="off"
     />
-    <button class="primary" disabled={!text.trim()} aria-label="Enviar">
+    <button class="primary" disabled={!text.trim()} aria-label={texts.send}>
       <Icon name="arrow-up" />
     </button>
   </form>

@@ -9,7 +9,7 @@ use std::io;
 use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use player::{Mpv, PlayerError, PlayerEvent, Scene, Theme, Tools};
+use player::{Language, Mpv, PlayerError, PlayerEvent, Scene, Theme, Tools};
 use protocol::{
     ChatText, ClientMessage, Control, FileCheck, FileInfo, Hello, InvalidMedia, Media, MediaUrl,
     MemberId, Name, PROTOCOL_VERSION, PlayerStatus, RoomCode, ServerMessage, Snapshot, Status,
@@ -63,6 +63,8 @@ pub struct Settings {
     pub tools: Tools,
     /// Colores de la ventana del vídeo.
     pub theme: Theme,
+    /// Idioma de la ventana del vídeo.
+    pub language: Language,
     /// Opciones adicionales de mpv. Nunca deben contener datos de la red.
     pub mpv_args: Vec<OsString>,
     /// Abre también enlaces cuyo dominio lleva a la red local. Solo para las medidas, que
@@ -86,6 +88,7 @@ enum Order {
     SetReady(bool),
     Chat(ChatText),
     SetTheme(Theme),
+    SetLanguage(Language),
     OpenPlayer,
 }
 
@@ -225,6 +228,11 @@ impl Session {
     /// Cambia los colores de la ventana del vídeo.
     pub async fn set_theme(&self, theme: Theme) {
         self.send(Order::SetTheme(theme)).await;
+    }
+
+    /// Cambia el idioma de la ventana del vídeo.
+    pub async fn set_language(&self, language: Language) {
+        self.send(Order::SetLanguage(language)).await;
     }
 
     /// Abre el reproductor si se había cerrado, o vuelve a intentar abrir el vídeo.
@@ -405,6 +413,10 @@ impl Actor {
                 self.settings.theme = theme;
                 return;
             }
+            Order::SetLanguage(language) => {
+                self.settings.language = language;
+                return;
+            }
             Order::OpenPlayer => return self.open().await,
             Order::SetControl(control) => ClientMessage::SetControl { control },
             Order::SetWait(wait) => ClientMessage::SetWait { wait },
@@ -509,10 +521,11 @@ impl Actor {
 
     /// Adopta el nuevo estado de la sala.
     async fn enter(&mut self, room: Snapshot, you: MemberId, input: Input) {
+        let language = self.settings.language;
         let notice = self
             .room
             .as_ref()
-            .and_then(|before| notices::describe(before, &room, you));
+            .and_then(|before| notices::describe(before, &room, you, language));
         let media = room.media.clone();
         let can_control = room.control == Control::Everyone || room.host == you;
         let peers = room.members.iter().filter_map(|member| member.peer);
@@ -760,8 +773,14 @@ impl Actor {
         let (Some((_, you)), Some(room)) = (&self.place, &self.room) else {
             return;
         };
-        let theme = self.settings.theme;
-        let scene = scene::describe(room, *you, self.can_control, &self.player_state(), theme);
+        let scene = scene::describe(
+            room,
+            *you,
+            self.can_control,
+            &self.player_state(),
+            self.settings.theme,
+            self.settings.language,
+        );
         if let Some(player) = &mut self.player
             && player.scene.as_ref() != Some(&scene)
         {

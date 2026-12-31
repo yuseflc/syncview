@@ -19,7 +19,7 @@ use tokio::time::timeout;
 
 pub use ipc::{Ipc, PlayerEvent, Position};
 use job::KillOnCloseJob;
-pub use scene::{Face, Mood, Scene, Screen, Theme};
+pub use scene::{Face, Language, Mood, Scene, Screen, Theme};
 
 const QUIT_TIMEOUT: Duration = Duration::from_secs(2);
 

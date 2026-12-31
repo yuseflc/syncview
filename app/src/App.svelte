@@ -4,6 +4,7 @@
   import Confirm from './Confirm.svelte';
   import Home from './Home.svelte';
   import RoomScreen from './Room.svelte';
+  import { language, speak, t } from './language.svelte';
   import { describeEnd, describeFailure } from './texts';
   import { paint } from './theme';
   import type { ChatLine, Invitation, Theme, View } from './types';
@@ -18,7 +19,8 @@
   let chat = $state<ChatLine[]>([]);
   /** Lo escrito en la casilla de invitación, o el enlace con el que se ha abierto la app. */
   let invitation = $state('');
-  let problem = $state<string | null>(null);
+  /** Se guarda cómo decirlo, y no el texto, para que cambie con el idioma. */
+  let problem = $state.raw<(() => string) | null>(null);
   let entering = $state(false);
   /** Invitación que necesita una respuesta antes de entrar. */
   let question = $state<Invitation | null>(null);
@@ -31,7 +33,8 @@
       view: (next) => {
         view = next;
         if (next.room || next.ended) entering = false;
-        if (next.ended) problem = describeEnd(next.ended);
+        const { ended } = next;
+        if (ended) problem = () => describeEnd(ended);
       },
       chat: (line) => {
         chat = [...chat, line].slice(-MAX_CHAT_LINES);
@@ -43,6 +46,7 @@
     server = state.server;
     theme = state.theme;
     paint(theme);
+    speak(state.language);
     view = state.view;
     started = true;
     if (state.invitation) void receive(state.invitation);
@@ -60,7 +64,7 @@
       await action();
     } catch (error) {
       entering = false;
-      problem = describeFailure(error);
+      problem = () => describeFailure(error);
     }
   }
 
@@ -89,8 +93,12 @@
   }
 
   void start().catch((error: unknown) => {
-    problem = describeFailure(error);
+    problem = () => describeFailure(error);
     started = true;
+  });
+
+  $effect(() => {
+    document.documentElement.lang = language();
   });
 </script>
 
@@ -104,7 +112,7 @@
     bind:server
     bind:invitation
     bind:theme
-    {problem}
+    problem={problem?.() ?? null}
     {entering}
     {waking}
     oncreate={create}
@@ -115,21 +123,18 @@
 
 {#if question}
   {const target = $derived(question)}
+  {const texts = $derived(t().invitation)}
   <Confirm
-    title={room ? 'Tienes otra invitación' : 'Esta sala está en otro servidor'}
-    accept={room ? 'Cambiar de sala' : 'Entrar'}
+    title={room ? texts.another : texts.elsewhere}
+    accept={room ? texts.switch : texts.join}
     onaccept={() => attempt(() => go(target))}
     oncancel={() => (question = null)}
   >
     {#if room}
-      <p>Si entras en la sala {target.code}, sales de esta.</p>
+      <p>{texts.leaves(target.code)}</p>
     {/if}
     {#if target.other_server}
-      <p>
-        Está en <strong>{target.other_server}</strong>, que no es tu servidor habitual. Quien lo
-        lleva verá tu nombre, tu dirección IP y lo que escribáis. Entra solo si te fías de quien te
-        ha invitado.
-      </p>
+      <p>{texts.warning.before} <strong>{target.other_server}</strong>{texts.warning.after}</p>
     {/if}
   </Confirm>
 {/if}

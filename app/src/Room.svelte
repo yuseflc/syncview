@@ -2,6 +2,8 @@
   import Chat from './Chat.svelte';
   import Controls from './Controls.svelte';
   import Icon from './Icon.svelte';
+  import { t } from './language.svelte';
+  import LanguageSwitch from './LanguageSwitch.svelte';
   import Logo from './Logo.svelte';
   import Members from './Members.svelte';
   import Rules from './Rules.svelte';
@@ -21,6 +23,7 @@
   let { view, room, chat, theme = $bindable(), onleave }: Props = $props();
 
   let copied = $state(false);
+  const texts = $derived(t().room);
   const waiting = $derived(waitingFor(room));
   const offline = $derived(view.link !== 'online');
 
@@ -34,24 +37,27 @@
 <div class="room">
   <header>
     <Logo size={30} busy={offline || waiting !== null} />
-    <strong class="selectable" title="Código de la sala">{room.code}</strong>
+    <strong class="selectable" title={texts.code}>{room.code}</strong>
     <button class={['copy glass', { copied }]} onclick={copy}>
       <span class="swap" aria-hidden="true">
         <Icon name="copy" size={16} />
         <Icon name="check" size={16} />
       </span>
-      {copied ? 'Enlace copiado' : 'Copiar enlace para invitar'}
+      {copied ? texts.copied : texts.copy}
     </button>
     <span class="space"></span>
+    <span class="switch glass"><LanguageSwitch short /></span>
     <span class="switch glass"><ThemeSwitch bind:theme /></span>
-    <button class="glass" onclick={onleave}><Icon name="log-out" size={16} /> Salir</button>
+    <button class="glass" onclick={onleave}>
+      <Icon name="log-out" size={16} /> {texts.leave}
+    </button>
   </header>
 
   <main>
     <div class="screen">
       <p class={['notice', { shown: offline || waiting }]} role="status">
         {#if offline}
-          Sin conexión con el servidor. El vídeo sigue mientras se recupera…
+          {texts.offline}
         {:else if waiting}
           {waiting}
         {/if}
