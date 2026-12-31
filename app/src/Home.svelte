@@ -16,11 +16,8 @@
     theme: Theme;
     problem: string | null;
     entering: boolean;
-    /** El servidor tarda en contestar porque estaba dormido. */
-    waking: boolean;
     oncreate: () => void;
     onjoin: () => void;
-    oncancel: () => void;
   }
 
   let {
@@ -30,10 +27,8 @@
     theme = $bindable(),
     problem,
     entering,
-    waking,
     oncreate,
     onjoin,
-    oncancel,
   }: Props = $props();
 
   let nameInput = $state<HTMLInputElement>();
@@ -161,8 +156,7 @@
 
     <p class="status" role="status">
       {#if entering}
-        <span class="shimmer">{waking ? texts.waking : texts.connecting}</span>
-        <button class="link" onclick={oncancel}>{t().cancel}</button>
+        <span class="shimmer">{texts.connecting}</span>
       {:else if problem}
         <span class="problem selectable">{problem}</span>
       {:else if newVersion && installing}

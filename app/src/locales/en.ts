@@ -20,6 +20,7 @@ export const en = {
     invitationPlaceholder: 'Code or link',
     join: 'Join',
     waking: 'Waking up the server…',
+    wakingDetail: 'Nobody had used it for a while. It can take about a minute.',
     connecting: 'Connecting to the server…',
     installing: (version: string) =>
       `Downloading version ${version}. The app will close and open again…`,

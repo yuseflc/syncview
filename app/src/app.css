@@ -24,6 +24,9 @@
   --shade: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.42));
   --contact: light-dark(transparent, rgb(0 0 0 / 0.3));
 
+  /* El brillo que recorre lo que aún no ha llegado. */
+  --sheen: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16));
+
   /* La casilla en la que se escribe. */
   --halo: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
 
@@ -120,6 +123,17 @@ h2 {
   to {
     background-position: 0 0;
   }
+}
+
+/* El hueco de algo que aún no ha llegado. El degradado va fijo a la ventana, así que un solo brillo
+   recorre a la vez todos los que haya. */
+.bone {
+  border-radius: 999px;
+  background:
+    linear-gradient(105deg, transparent 45%, var(--sheen) 50%, transparent 55%) 100% 0 / 300% 100%
+      no-repeat fixed,
+    var(--wash);
+  animation: shimmer 1.8s linear infinite;
 }
 
 /* Una frase sobre el vídeo y lo que se puede hacer. Si no caben a la par, los botones van debajo. */
@@ -338,5 +352,9 @@ dialog::backdrop {
   .shimmer {
     background: none;
     color: var(--ink);
+  }
+
+  .bone {
+    background: var(--wash);
   }
 }

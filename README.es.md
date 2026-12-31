@@ -198,4 +198,4 @@ Copyright © 2026 Yusef Laroussi. SyncView es software libre con licencia [GNU G
 
 El instalador incluye mpv, yt-dlp y QuickJS-ng, además de la letra Figtree, los iconos de Lucide y morphicons, que anima uno de ellos. Sus licencias están en `app/src-tauri/licenses`.
 
-Varias piezas de la interfaz parten de ideas de componentes publicados en 21st.dev, escritas de nuevo en Svelte y Lua: los controles del reproductor (limeplay y Mohammad Shehadeh), el chat con caras (alain00), el selector segmentado (Mohammad Shehadeh), el interruptor (sona-ui y ReUI), el botón de copiar (Chánh Đại) y el texto de espera (ibelick).
+Varias piezas de la interfaz parten de ideas de componentes publicados en 21st.dev, escritas de nuevo en Svelte y Lua: los controles del reproductor (limeplay y Mohammad Shehadeh), el chat con caras (alain00), el selector segmentado (Mohammad Shehadeh), el interruptor (sona-ui y ReUI), el botón de copiar (Chánh Đại), el texto de espera (ibelick) y el brillo de lo que está cargando (Wensity).

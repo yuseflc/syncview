@@ -17,6 +17,7 @@ export const es: Dictionary = {
     invitationPlaceholder: 'Código o enlace',
     join: 'Entrar',
     waking: 'Despertando el servidor…',
+    wakingDetail: 'Hacía rato que nadie lo usaba. Puede tardar alrededor de un minuto.',
     connecting: 'Conectando con el servidor…',
     installing: (version) =>
       `Descargando la versión ${version}. La app se cerrará y volverá a abrirse…`,
