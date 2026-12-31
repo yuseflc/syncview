@@ -130,7 +130,9 @@
     flex-direction: column;
     gap: 1rem;
     min-width: 0;
-    padding: 1.125rem 1.25rem 1.25rem;
+    /* Llega hasta los botones de la cabecera para no cortar la sombra de los paneles. */
+    margin-top: -0.375rem;
+    padding: 1.5rem 1.25rem 1.25rem;
     overflow: auto;
   }
 
