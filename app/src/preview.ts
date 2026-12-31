@@ -142,7 +142,7 @@ const scenes: Record<string, () => View | null> = {
     view(
       { members: [member(1, 'Ana', { player: 'failed' }), member(2, 'Luis', { connected: false })] },
       {},
-      { state: { kind: 'failed', detail: '[youtube] aqz-KE-bpKQ: This video is unavailable' }, duration: null },
+      { state: { kind: 'failed', detail: '[youtube] aqz-KE-bpKQ: This video is unavailable' }, title: null, duration: null },
     ),
   corte: () => view(playing, { link: 'reconnecting' }),
 };

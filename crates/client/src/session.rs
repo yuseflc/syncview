@@ -879,7 +879,10 @@ impl Actor {
             }),
             player: PlayerView {
                 state: self.player_state(),
-                title: current.and_then(|current| current.title.clone()),
+                // Hasta que carga, el título que da mpv es un trozo del enlace.
+                title: current
+                    .filter(|_| self.sync.is_loaded())
+                    .and_then(|current| current.title.clone()),
                 duration: current.and_then(|current| current.duration),
                 check: self.file_check(),
                 transfer: current.map_or(TransferView::Off, |current| current.transfer.view()),

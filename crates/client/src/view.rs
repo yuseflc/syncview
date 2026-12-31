@@ -87,7 +87,7 @@ pub enum PlaybackClock {
 pub struct PlayerView {
     /// Situación.
     pub state: PlayerState,
-    /// Título que da el vídeo. No es de fiar.
+    /// Título que da el vídeo, una vez cargado. No es de fiar.
     pub title: Option<String>,
     /// Duración en segundos, si se conoce.
     pub duration: Option<f64>,

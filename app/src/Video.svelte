@@ -24,9 +24,13 @@
   const texts = $derived(t().video);
   const owner = $derived(nameOf(room.media?.owner) ?? null);
   const ownerName = $derived(owner ?? t().someoneGone);
-  const title = $derived(
-    media?.kind === 'file' ? media.name : (player.title ?? texts.opening),
-  );
+  const title = $derived.by(() => {
+    if (media?.kind !== 'url') return media?.name ?? null;
+    const stopped = player.state.kind === 'failed' || player.state.kind === 'closed';
+    return (
+      player.title ?? (stopped ? media.url.replace(/^https?:\/\/(www\.)?/, '') : texts.opening)
+    );
+  });
   const site = $derived(media?.kind === 'url' ? new URL(media.url).hostname : null);
   const choosing = $derived(room.can_control && (changing || !media));
 
