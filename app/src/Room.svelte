@@ -47,7 +47,7 @@
     </button>
     <span class="space"></span>
     <LanguageSwitch />
-    <span class="switch glass"><ThemeSwitch bind:theme /></span>
+    <ThemeSwitch bind:theme />
     <button class="glass" onclick={onleave}>
       <Icon name="log-out" size={16} /> {texts.leave}
     </button>
@@ -95,11 +95,6 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  .switch {
-    display: grid;
-    border-radius: 999px;
   }
 
   .space {

@@ -198,6 +198,6 @@ Whoever sends a file and whoever receives it connect directly, so each one learn
 
 Copyright © 2026 Yusef Laroussi. SyncView is free software under the [GNU GPL, version 3](LICENSE): you can use it, change it and share it, but if you share a version of your own you also have to publish its code under the same license. It comes with no warranty.
 
-The installer includes mpv, yt-dlp and QuickJS-ng, plus the Figtree typeface and the Lucide icons. Their licenses are in `app/src-tauri/licenses`.
+The installer includes mpv, yt-dlp and QuickJS-ng, plus the Figtree typeface, the Lucide icons and morphicons, which animates one of them. Their licenses are in `app/src-tauri/licenses`.
 
 Several pieces of the interface start from ideas in components published on 21st.dev, written again in Svelte and Lua: the player controls (limeplay and Mohammad Shehadeh), the chat with faces (alain00), the segmented control (Mohammad Shehadeh), the switch (sona-ui and ReUI), the copy button (Chánh Đại) and the waiting text (ibelick).

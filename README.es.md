@@ -196,6 +196,6 @@ Quien envía un archivo y quien lo recibe se conectan directamente, así que cad
 
 Copyright © 2026 Yusef Laroussi. SyncView es software libre con licencia [GNU GPL, versión 3](LICENSE): puedes usarla, modificarla y repartirla, pero si repartes una versión tuya tienes que publicar también su código con la misma licencia. No tiene garantía.
 
-El instalador incluye mpv, yt-dlp y QuickJS-ng, además de la letra Figtree y los iconos de Lucide. Sus licencias están en `app/src-tauri/licenses`.
+El instalador incluye mpv, yt-dlp y QuickJS-ng, además de la letra Figtree, los iconos de Lucide y morphicons, que anima uno de ellos. Sus licencias están en `app/src-tauri/licenses`.
 
 Varias piezas de la interfaz parten de ideas de componentes publicados en 21st.dev, escritas de nuevo en Svelte y Lua: los controles del reproductor (limeplay y Mohammad Shehadeh), el chat con caras (alain00), el selector segmentado (Mohammad Shehadeh), el interruptor (sona-ui y ReUI), el botón de copiar (Chánh Đại) y el texto de espera (ibelick).

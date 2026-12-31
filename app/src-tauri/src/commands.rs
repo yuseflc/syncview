@@ -126,12 +126,13 @@ pub async fn set_server(app: AppHandle, server: String) -> Result<String, Proble
     Ok(server.to_string())
 }
 
-/// Cambia entre el modo claro, el oscuro y el de Windows.
+/// Cambia entre el modo claro y el oscuro. Devuelve lo que se recuerda, que puede ser seguir a
+/// Windows.
 #[tauri::command]
-pub async fn set_theme(window: WebviewWindow, theme: ThemeChoice) -> Result<(), Problem> {
+pub async fn set_theme(window: WebviewWindow, theme: ThemeChoice) -> Result<ThemeChoice, Problem> {
+    let theme = theme::choose(&window, theme);
     update_preferences(window.app_handle(), |preferences| preferences.theme = theme)?;
-    theme::apply(&window, theme);
-    Ok(())
+    Ok(theme)
 }
 
 /// Cambia el idioma de la app y del reproductor.

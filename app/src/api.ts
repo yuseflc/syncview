@@ -15,7 +15,7 @@ import type {
 
 export const startState = () => invoke<StartState>('start_state');
 export const setServer = (server: string) => invoke<string>('set_server', { server });
-export const setTheme = (theme: Theme) => invoke<void>('set_theme', { theme });
+export const setTheme = (theme: Theme) => invoke<Theme>('set_theme', { theme });
 export const setLanguage = (language: Language) => invoke<void>('set_language', { language });
 export const readInvitation = (text: string) => invoke<Invitation>('read_invitation', { text });
 export const enter = (name: string, code: string | null, server: string | null) =>

@@ -6,7 +6,7 @@
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 
-import type { Action, ChatLine, Language, Member, Room, StartState, View } from './types';
+import type { Action, ChatLine, Language, Member, Room, StartState, Theme, View } from './types';
 
 const language: Language = new URLSearchParams(location.search).has('es') ? 'es' : 'en';
 
@@ -171,6 +171,10 @@ export function usePreview() {
     }
     if (command === 'enter') setTimeout(() => void emit('view', waking()), 3000);
     if (command === 'start_state') return start;
+    if (command === 'set_theme') {
+      const { theme } = payload as { theme: Theme };
+      return matchMedia(`(prefers-color-scheme: ${theme})`).matches ? 'system' : theme;
+    }
     if (command === 'set_server') return (payload as { server: string }).server;
     if (command === 'find_update') return null;
     if (command === 'read_invitation') return { code: 'K7M2P-9XQ4T', other_server: sample.otherServer };

@@ -107,7 +107,7 @@
     <Logo size={34} busy={entering} />
     <h1>SyncView</h1>
     <LanguageSwitch />
-    <span class="switch glass"><ThemeSwitch bind:theme /></span>
+    <ThemeSwitch bind:theme />
   </header>
 
   <main>
@@ -217,11 +217,6 @@
   header h1 {
     margin-right: auto;
     font-size: 1.25rem;
-  }
-
-  .switch {
-    display: grid;
-    border-radius: 999px;
   }
 
   main {

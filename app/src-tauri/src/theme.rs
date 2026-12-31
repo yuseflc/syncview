@@ -27,6 +27,22 @@ pub enum ThemeChoice {
     System,
 }
 
+/// Cambia al modo elegido y devuelve el que hay que recordar: si es el que tiene Windows, se vuelve
+/// a seguir a Windows.
+pub fn choose(window: &WebviewWindow, choice: ThemeChoice) -> ThemeChoice {
+    // Con un modo impuesto, tanto la ventana como su WebView dicen ese y no el de Windows: solo se
+    // sabe al soltarlo. No parpadea, porque si Windows tiene el otro es el que ya se veía.
+    let released = window.set_theme(None).and_then(|()| window.theme());
+    let choice = match (choice, released) {
+        (ThemeChoice::Light, Ok(Theme::Light)) | (ThemeChoice::Dark, Ok(Theme::Dark)) => {
+            ThemeChoice::System
+        }
+        _ => choice,
+    };
+    apply(window, choice);
+    choice
+}
+
 /// Aplica lo elegido a la ventana y al reproductor.
 pub fn apply(window: &WebviewWindow, choice: ThemeChoice) {
     let theme = match choice {

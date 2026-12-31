@@ -35,3 +35,7 @@ Figtree
 Lucide
   The icons. ISC license (lucide.txt). The player only contains the ones it uses.
   Origin: https://github.com/lucide-icons/lucide
+
+morphicons 2.0.2
+  Turns the sun into the moon and back. MIT license (morphicons.txt).
+  Origin: https://github.com/guillermolg00/morphicons

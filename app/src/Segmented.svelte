@@ -1,11 +1,8 @@
 <script lang="ts" generics="Value extends string">
-  import Icon, { type IconName } from './Icon.svelte';
-
   interface Props {
     label: string;
     value: Value;
-    /** Un icono ocupa el sitio del texto, que se lee al señalarlo. */
-    options: { value: Value; text: string; icon?: IconName }[];
+    options: { value: Value; text: string }[];
     onchange: (value: Value) => void;
   }
 
@@ -25,7 +22,7 @@
 >
   <span class="thumb"></span>
   {#each options as option (option.value)}
-    <label title={option.icon ? option.text : undefined}>
+    <label>
       <input
         type="radio"
         name={id}
@@ -33,12 +30,7 @@
         checked={option.value === value}
         onchange={() => onchange(option.value)}
       />
-      {#if option.icon}
-        <Icon name={option.icon} size={15} />
-        <span class="hidden">{option.text}</span>
-      {:else}
-        <span>{option.text}</span>
-      {/if}
+      <span>{option.text}</span>
     </label>
   {/each}
 </div>
