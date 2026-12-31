@@ -1,56 +1,59 @@
 <div align="center">
 
+**English** · [Español](README.es.md)
+
 <img src="app/icon.svg" width="96" alt="">
 
 # SyncView
 
-**Ve vídeos a la vez que tus amigos, cada uno en su casa.**
+**Watch videos in sync with your friends, each from your own home.**
 
-[**Descargar para Windows**](https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe)
+[**Download for Windows**](https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/sala-oscura.png">
-  <img src="docs/sala-clara.png" width="800" alt="Una sala con tres personas: el vídeo que ven, cuánto se adelanta o se retrasa cada una y el chat">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/room-dark.png">
+  <img src="docs/room-light.png" width="800" alt="A room with three people: the video they’re watching, how far ahead or behind each one is, and the chat">
 </picture>
 
 </div>
 
-Creas una sala, pasas el enlace y ponéis un vídeo. Si alguien pausa o salta, pasa en todos los equipos. Si a alguien se le queda cargando, la sala puede esperarle.
+Create a room, share the link and put on a video. When someone pauses or skips, it happens on every computer. When someone’s video is loading, the room can wait for them.
 
-- **Sin cuentas.** Solo un nombre, que se queda en tu equipo.
-- **Enlaces de YouTube, Twitch y otras webs**, o directos a un MP4, MKV o m3u8. No funciona con vídeos con DRM, como los de Netflix.
-- **Tus propios archivos.** Los demás pueden usar su copia o verlo desde tu equipo, sin descargarlo entero.
-- **Chat encima del vídeo.** La voz va aparte, por ejemplo en Discord.
-- **Tú decides** si pueden pausar y saltar todos o solo tú.
-- **Hasta 10 personas** por sala.
+- **No accounts.** Just a name, which stays on your computer.
+- **Links from YouTube, Twitch and other sites**, or straight to an MP4, MKV or m3u8. Videos with DRM, like Netflix’s, don’t work.
+- **Your own files.** Everyone else can use their own copy or watch it from your computer, without downloading all of it.
+- **Chat on top of the video.** Voice goes elsewhere, on Discord for example.
+- **You decide** whether everyone can pause and skip, or only you.
+- **Up to 10 people** per room.
+- **In English and Spanish.**
 
-## Empezar
+## Getting started
 
-1. Descarga el instalador y ábrelo. Hace falta Windows 10 u 11 de 64 bits. El instalador aún no está firmado, así que Windows puede avisar de que no conoce la app: para seguir, pulsa «Más información» y «Ejecutar de todas formas».
-2. Escribe tu nombre, pulsa «Crear sala» y pasa el enlace a tus amigos. También necesitan la app.
-3. Pega el enlace de un vídeo o elige un archivo.
+1. Download the installer and open it. You need 64-bit Windows 10 or 11. The installer isn’t signed yet, so Windows may warn you that it doesn’t recognize the app: to go ahead, choose “More info” and then “Run anyway”.
+2. Type your name, press “Create room” and send the link to your friends. They need the app too.
+3. Paste a video link or choose a file.
 
-Si hace rato que nadie usa el servidor, la primera conexión puede tardar alrededor de un minuto en despertarlo.
+If nobody has used the server for a while, the first connection can take about a minute to wake it up.
 
-¿Algo no va bien? [Cuéntalo aquí](https://github.com/yuseflc/syncview/issues).
+Something not working? [Tell us here](https://github.com/yuseflc/syncview/issues).
 
 ---
 
-Lo que sigue es para compilar SyncView, cambiarla o montar tu propio servidor. Las reglas para proponer cambios están en [CONTRIBUTING.md](CONTRIBUTING.md).
+The rest is for building SyncView, changing it or running your own server. The rules for contributing are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Probarlo en un solo equipo
+## Trying it on a single computer
 
-Hacen falta Rust, Node y pnpm. Los programas externos van en `tools/`, que no se sube al repositorio: `tools/mpv/` (mpv 0.42.0, con su `vulkan-1.dll`) y `tools/yt-dlp/` (`yt-dlp.exe` y `qjs.exe`, de QuickJS-ng).
+You need Rust, Node and pnpm. The external programs go in `tools/`, which isn’t in the repository: `tools/mpv/` (mpv 0.42.0, with its `vulkan-1.dll`) and `tools/yt-dlp/` (`yt-dlp.exe` and `qjs.exe`, from QuickJS-ng).
 
-1. Arranca el servidor:
+1. Start the server:
 
    ```powershell
    cargo run --release -p server
    ```
 
-2. Abre la app instalada o `target\release\syncview.exe`, crea una sala y copia el enlace.
+2. Open the installed app or `target\release\syncview.exe`, create a room and copy the link.
 
-3. Windows solo permite una SyncView abierta. Para simular a otra persona, compila una copia con otro identificador, guárdala con otro nombre y vuelve a compilar la normal:
+3. Windows only allows one SyncView at a time. To stand in for a second person, build a copy with another identifier, save it under another name and build the normal one again:
 
    ```powershell
    cd app; pnpm install; pnpm tauri build --no-bundle --config src-tauri/tauri.second.conf.json
@@ -60,114 +63,120 @@ Hacen falta Rust, Node y pnpm. Los programas externos van en `tools/`, que no se
    Copy-Item ..\target\release\syncview.exe ..\target\release\syncview-b.exe
    ```
 
-## Probarlo con otra persona
+## Trying it with someone else
 
-El servidor escucha solo en este equipo. Para publicarlo un rato sin dominio ni cuenta:
+The server only listens on this computer. To make it public for a while, with no domain or account:
 
 ```powershell
 cloudflared tunnel --url http://127.0.0.1:8080
 ```
 
-Muestra una dirección `https://….trycloudflare.com`. Escríbela en la app, en «Servidor: Cambiar», y crea la sala: la invitación ya lleva la dirección, y a la otra persona solo se le pide que la confirme. La dirección cambia cada vez que se abre el túnel.
+It prints an address like `https://….trycloudflare.com`. Type it into the app, next to “Server”, under “Change”, and create the room: the invitation already carries the address, and the other person only has to confirm it. The address changes every time you open the tunnel.
 
-## Servidor
+## Server
 
-| Variable | Para qué | Por defecto |
+| Variable | What it’s for | Default |
 | --- | --- | --- |
-| `SYNCVIEW_ADDRESS` | Dirección y puerto | `127.0.0.1:8080` |
-| `SYNCVIEW_DOWNLOAD_URL` | Descarga de la app en la página de invitación (`https`) | ninguna |
-| `SYNCVIEW_IP_HEADER` | Cabecera en la que el proxy de delante escribe la IP del cliente | `CF-Connecting-IP` en Render; ninguna en los demás sitios |
-| `RUST_LOG` | Detalle del registro | `info` |
+| `SYNCVIEW_ADDRESS` | Address and port | `127.0.0.1:8080` |
+| `SYNCVIEW_DOWNLOAD_URL` | Where the invitation page sends people to download the app (`https`) | none |
+| `SYNCVIEW_IP_HEADER` | Header where the proxy in front writes the client’s IP | `CF-Connecting-IP` on Render; none anywhere else |
+| `RUST_LOG` | Log detail | `info` |
 
-También hay un `Dockerfile`. El servidor habla HTTP: fuera de casa hay que ponerlo detrás de algo que añada `https`, como un túnel de Cloudflare. Las salas viven en memoria y se pierden al reiniciarlo.
+The invitation page is in Spanish if the browser prefers it to English, and in English otherwise.
 
-### Límites por red
+There’s also a `Dockerfile`. The server speaks HTTP: outside your home, put it behind something that adds `https`, such as a Cloudflare tunnel. Rooms live in memory and are lost when it restarts.
 
-Para que una sola persona no ocupe el servidor, desde cada dirección IP se admiten a la vez 60 conexiones y 20 salas creadas. Son holgados porque una casa, una residencia o una red móvil comparten dirección. Hay otras 60 conexiones reservadas a quien vuelve a su sitio tras un corte. Los números están en `crates/server/src/networks.rs`.
+### Limits per network
 
-- En IPv6 se cuenta cada bloque /56, que es lo que suele tener una casa, y cada /48 con el cuádruple de margen.
-- La IP sale de la conexión. Detrás de un proxy esa es la del proxy, y hay que decir en qué cabecera viene la buena. Solo vale una que el cliente no pueda escribir: Cloudflare rechaza las peticiones que ya traen `CF-Connecting-IP`, pero en `X-Forwarded-For` conserva lo que haya puesto cualquiera.
-- Sin proxy no hay que definir `SYNCVIEW_IP_HEADER`: cualquiera podría inventarse su IP.
+So that no single person can take over the server, each IP address can have up to 60 connections open and 20 rooms created at a time. The limits are generous because a home, a dorm or a mobile network shares one address. Another 60 connections are set aside for people returning to their seat after a dropout. The numbers are in `crates/server/src/networks.rs`.
 
-## Instalador
+- On IPv6, each /56 block counts as one, which is what a home usually gets, and each /48 gets four times as much.
+- The IP comes from the connection. Behind a proxy that’s the proxy’s own, so you have to say which header carries the real one. It must be a header the client can’t write: Cloudflare rejects requests that already carry `CF-Connecting-IP`, but it keeps whatever anyone puts in `X-Forwarded-For`.
+- Without a proxy, don’t set `SYNCVIEW_IP_HEADER`: anyone could make up their IP.
+
+## Installer
 
 ```powershell
 cd app; pnpm tauri build
 ```
 
-El resultado queda en `target\release\bundle\nsis\`. Sirve para probar: usa el servidor de este equipo, salvo que definas `SYNCVIEW_SERVER` antes de compilar, y no busca actualizaciones.
+You’ll find it in `target\release\bundle\nsis\`. It’s meant for testing: it uses the server on this computer, unless you set `SYNCVIEW_SERVER` before building, and it doesn’t check for updates. It speaks the language of Windows if that’s English or Spanish, and English otherwise.
 
-## Publicar una versión
+## Releasing a version
 
 ```powershell
 pnpm --dir app release 0.2.0
 ```
 
-Cambia el número, compila la app con el servidor de verdad, pide la contraseña de la clave para firmarla y pregunta antes de publicarla en las [versiones de este repositorio](https://github.com/yuseflc/syncview/releases). Las apps instaladas la ofrecen la próxima vez que se abren.
+It changes the version number, builds the app with the real server, asks for the password of the signing key and checks with you before publishing it to [this repository’s releases](https://github.com/yuseflc/syncview/releases). Installed apps offer it the next time they’re opened.
 
-El repositorio tiene que ser público: si no, las apps no pueden descargar nada y el guion se niega a publicar. Tampoco puede haber cambios sin commit. Al publicar se crea el commit `[Release]` con el número y se sube su etiqueta; el commit hay que llevarlo a `staging` como cualquier otro. Si algo falla, se puede repetir con el mismo número.
+The repository has to be public: otherwise the apps can’t download anything, and the script refuses to publish. There can’t be uncommitted changes either. Publishing creates the `[Release]` commit with the version number and pushes its tag; the commit still has to reach `staging` like any other. If something fails, you can run it again with the same number.
 
-El instalador más reciente está siempre en `https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe`. Es la dirección para `SYNCVIEW_DOWNLOAD_URL`.
+The latest installer is always at `https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe`. That’s the address for `SYNCVIEW_DOWNLOAD_URL`.
 
-yt-dlp se actualiza por su cuenta, una vez al día, en la carpeta del usuario.
+yt-dlp updates itself once a day, in the user’s folder.
 
-### La primera vez
+### The first time
 
-1. Crea la clave que firma las versiones, con contraseña:
+1. Create the key that signs the releases, with a password:
 
    ```powershell
    pnpm --dir app tauri signer generate -w $HOME\.tauri\syncview.key
    ```
 
-   Guarda una copia de `syncview.key` y de la contraseña fuera de este equipo. La clave privada no se sube a ningún sitio, y si se pierde, las apps instaladas no podrán actualizarse.
+   Keep a copy of `syncview.key` and the password somewhere other than this computer. The private key is never uploaded anywhere, and if it’s lost, installed apps won’t be able to update.
 
-2. Copia el contenido de `syncview.key.pub`, que es la clave pública, en `pubkey`, dentro de `app/src-tauri/tauri.release.conf.json`.
+2. Copy the contents of `syncview.key.pub`, the public key, into `pubkey` in `app/src-tauri/tauri.release.conf.json`.
 
-## Atajos
+## Shortcuts
 
-| Tecla | Acción |
+| Key | Action |
 | --- | --- |
-| Espacio | Reproducir o pausar |
-| ← → | Retroceder o avanzar 5 s |
-| ↓ ↑ | Retroceder o avanzar 1 min |
-| Intro | Escribir en el chat |
+| Space | Play or pause |
+| ← → | Back or forward 5 s |
+| ↓ ↑ | Back or forward 1 min |
+| Enter | Write in the chat |
 
-En la ventana del vídeo valen los de mpv: Espacio pausa, ← → saltan 5 s, F pone la pantalla completa y M quita el sonido. Con el ratón, la rueda cambia el volumen y el doble clic pone la pantalla completa.
+The video window uses mpv’s own: Space pauses, ← → skip 5 s, F toggles full screen and M mutes. With the mouse, the wheel changes the volume and a double click toggles full screen.
 
-## Cambiar el diseño
+## Changing the design
 
-Todo es tinta y papel: solo negro, blanco y grises, con un modo claro y otro oscuro. Cada persona tiene una cara que sale de su nombre, y su gesto dice cómo está: contenta si está lista, mirando a los lados si carga, dormida si ha perdido la conexión.
+It’s all ink and paper: only black, white and grays, with a light mode and a dark one. Each person has a face that comes from their name, and its expression says how they’re doing: happy if they’re ready, looking from side to side if their video is loading, asleep if they’ve lost the connection.
 
-Los paneles son de cristal: difuminan lo que tienen detrás. En la app eso son las caras de la sala, enormes; en el reproductor es el propio vídeo, que difumina la tarjeta gráfica solo mientras hay algún panel a la vista. Con los efectos de transparencia de Windows desactivados, los de la app son opacos.
+The panels are made of glass: they blur what’s behind them. In the app that’s the faces of the room, huge; in the player it’s the video itself, which the graphics card blurs only while a panel is showing. With Windows transparency effects turned off, the app’s panels are opaque.
 
-`pnpm --dir app dev` abre la interfaz en el navegador con datos de ejemplo, sin servidor ni mpv. Cada estado tiene su dirección, como `http://localhost:5173/#reproduciendo`; la lista está en `app/src/preview.ts`.
+`pnpm --dir app dev` opens the interface in the browser with sample data, with no server or mpv. Each state has its own address, such as `http://localhost:5173/#reproduciendo`; the list is in `app/src/preview.ts`. For Spanish, add `?es` before the hash: `http://localhost:5173/?es#reproduciendo`.
 
-| Qué | Dónde |
+| What | Where |
 | --- | --- |
-| Colores y piezas comunes de la app | `app/src/app.css` |
-| Fondo con las caras enormes | `app/src/Backdrop.svelte` |
-| Textos | `app/src/texts.ts` |
-| Caras | `app/src/faces.ts` y, para el reproductor, `crates/player/interface/syncview.lua` |
-| Controles, avisos y chat sobre el vídeo | `crates/player/interface/syncview.lua` |
-| Cristal de los paneles del vídeo | `crates/player/interface/glass.glsl` |
-| Logo | `app/icon.svg`; `app/icon-small.svg` es la versión para 16 a 40 px |
+| The app’s colors and shared pieces | `app/src/app.css` |
+| Background with the huge faces | `app/src/Backdrop.svelte` |
+| Text in the app | `app/src/locales/en.ts` and `es.ts`; `app/src/texts.ts` picks which one fits each state |
+| Text over the video | `TEXTS` in `crates/player/interface/syncview.lua`, and `crates/client/src/texts.rs` |
+| Text on the invitation page | `crates/server/src/invitation.rs` |
+| Faces | `app/src/faces.ts` and, for the player, `crates/player/interface/syncview.lua` |
+| Controls, notices and chat over the video | `crates/player/interface/syncview.lua` |
+| Glass of the panels over the video | `crates/player/interface/glass.glsl` |
+| Logo | `app/icon.svg`; `app/icon-small.svg` is the version for 16 to 40 px |
 
-Los iconos de `app/src-tauri/icons` salen de los dos SVG con `pnpm tauri icon`. `icon.ico` lleva el pequeño hasta 40 px y el normal desde 48.
+Every text exists in English and Spanish. If one is missing in the app, `pnpm --dir app check` fails; if it’s missing in the player, `cargo test` does.
 
-## Código
+The icons in `app/src-tauri/icons` come from the two SVGs through `pnpm tauri icon`. `icon.ico` uses the small one up to 40 px and the normal one from 48.
 
-| Carpeta | Contenido |
+## Code
+
+| Folder | Contents |
 | --- | --- |
-| `crates/protocol` | Mensajes entre cliente y servidor, con sus límites |
-| `crates/sync-core` | Reglas de la sala y cálculo de la sincronización, sin red ni reloj |
-| `crates/server` | Servidor de salas |
-| `crates/player` | Control de mpv y, en `interface`, lo que se dibuja sobre el vídeo |
-| `crates/transfer` | Envío de archivos entre miembros con iroh |
-| `crates/client` | Una sesión completa, sin interfaz |
-| `app/src-tauri` | Ventana de la app |
-| `app/src` | Interfaz |
+| `crates/protocol` | Messages between client and server, with their limits |
+| `crates/sync-core` | Room rules and sync calculations, with no network or clock |
+| `crates/server` | Room server |
+| `crates/player` | Control of mpv and, in `interface`, what’s drawn over the video |
+| `crates/transfer` | Sending files between members with iroh |
+| `crates/client` | A whole session, without an interface |
+| `app/src-tauri` | The app’s window |
+| `app/src` | Interface |
 
-Comprobaciones:
+Checks:
 
 ```powershell
 cargo fmt --check; cargo clippy --workspace --all-targets -- -D warnings; cargo test --workspace
@@ -177,16 +186,18 @@ cargo fmt --check; cargo clippy --workspace --all-targets -- -D warnings; cargo 
 pnpm --dir app check; pnpm --dir app test
 ```
 
-`cargo run --release -p client --example measure -- --help` mide la sincronización con dos mpv de verdad.
+`cargo run --release -p client --example measure -- --help` measures the sync with two real copies of mpv.
 
-## Privacidad
+Code comments and commit messages are in Spanish.
 
-Quien envía un archivo y quien lo recibe se conectan directamente, así que cada uno conoce la dirección IP del otro. Si no hay camino directo, los datos pasan cifrados por los servidores públicos de iroh. El servidor de salas nunca recibe vídeo. Cuenta cuántas conexiones y salas tiene abiertas cada dirección IP, solo en memoria: no la guarda en disco ni la escribe en el registro.
+## Privacy
 
-## Licencias
+Whoever sends a file and whoever receives it connect directly, so each one learns the other’s IP address. If there’s no direct path, the data goes encrypted through iroh’s public servers. The room server never receives any video. It counts how many connections and rooms each IP address has open, only in memory: it doesn’t save the address to disk or write it to the log.
 
-Copyright © 2026 Yusef Laroussi. SyncView es software libre con licencia [GNU GPL, versión 3](LICENSE): puedes usarla, modificarla y repartirla, pero si repartes una versión tuya tienes que publicar también su código con la misma licencia. No tiene garantía.
+## Licenses
 
-El instalador incluye mpv, yt-dlp y QuickJS-ng, además de la letra Figtree y los iconos de Lucide. Sus licencias están en `app/src-tauri/licenses`.
+Copyright © 2026 Yusef Laroussi. SyncView is free software under the [GNU GPL, version 3](LICENSE): you can use it, change it and share it, but if you share a version of your own you also have to publish its code under the same license. It comes with no warranty.
 
-Varias piezas de la interfaz parten de ideas de componentes publicados en 21st.dev, escritas de nuevo en Svelte y Lua: los controles del reproductor (limeplay y Mohammad Shehadeh), el chat con caras (alain00), el selector segmentado (Mohammad Shehadeh), el interruptor (sona-ui y ReUI), el botón de copiar (Chánh Đại) y el texto de espera (ibelick).
+The installer includes mpv, yt-dlp and QuickJS-ng, plus the Figtree typeface and the Lucide icons. Their licenses are in `app/src-tauri/licenses`.
+
+Several pieces of the interface start from ideas in components published on 21st.dev, written again in Svelte and Lua: the player controls (limeplay and Mohammad Shehadeh), the chat with faces (alain00), the segmented control (Mohammad Shehadeh), the switch (sona-ui and ReUI), the copy button (Chánh Đại) and the waiting text (ibelick).
