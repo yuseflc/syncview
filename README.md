@@ -143,14 +143,13 @@ The video window uses mpv’s own: Space pauses, ← → skip 5 s, F toggles ful
 
 It’s all ink and paper: only black, white and grays, with a light mode and a dark one. Each person has a face that comes from their name, and its expression says how they’re doing: happy if they’re ready, looking from side to side if their video is loading, asleep if they’ve lost the connection.
 
-The panels are made of glass: they blur what’s behind them. In the app that’s the faces of the room, huge; in the player it’s the video itself, which the graphics card blurs only while a panel is showing. With Windows transparency effects turned off, the app’s panels are opaque.
+The panels are made of glass: they blur what’s behind them. In the player that’s the video itself, which the graphics card blurs only while a panel is showing. With Windows transparency effects turned off, the app’s panels are opaque.
 
 `pnpm --dir app dev` opens the interface in the browser with sample data, with no server or mpv. Each state has its own address, such as `http://localhost:5173/#reproduciendo`; the list is in `app/src/preview.ts`. For Spanish, add `?es` before the hash: `http://localhost:5173/?es#reproduciendo`.
 
 | What | Where |
 | --- | --- |
 | The app’s colors and shared pieces | `app/src/app.css` |
-| Background with the huge faces | `app/src/Backdrop.svelte` |
 | Text in the app | `app/src/locales/en.ts` and `es.ts`; `app/src/texts.ts` picks which one fits each state |
 | Text over the video | `TEXTS` in `crates/player/interface/syncview.lua`, and `crates/client/src/texts.rs` |
 | Text on the invitation page | `crates/server/src/invitation.rs` |

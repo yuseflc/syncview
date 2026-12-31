@@ -1,6 +1,5 @@
 <script lang="ts">
   import { enter, follow, leave, readInvitation, startState } from './api';
-  import Backdrop from './Backdrop.svelte';
   import Confirm from './Confirm.svelte';
   import Entering from './Entering.svelte';
   import Home from './Home.svelte';
@@ -116,8 +115,6 @@
     };
   });
 </script>
-
-<Backdrop names={room?.members.map((member) => member.name) ?? []} />
 
 {#if room && view}
   <RoomScreen {view} {room} {chat} bind:theme onleave={exit} />

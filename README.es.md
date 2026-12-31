@@ -143,14 +143,13 @@ En la ventana del vídeo valen los de mpv: Espacio pausa, ← → saltan 5 s, F 
 
 Todo es tinta y papel: solo negro, blanco y grises, con un modo claro y otro oscuro. Cada persona tiene una cara que sale de su nombre, y su gesto dice cómo está: contenta si está lista, mirando a los lados si carga, dormida si ha perdido la conexión.
 
-Los paneles son de cristal: difuminan lo que tienen detrás. En la app eso son las caras de la sala, enormes; en el reproductor es el propio vídeo, que difumina la tarjeta gráfica solo mientras hay algún panel a la vista. Con los efectos de transparencia de Windows desactivados, los de la app son opacos.
+Los paneles son de cristal: difuminan lo que tienen detrás. En el reproductor es el propio vídeo, que difumina la tarjeta gráfica solo mientras hay algún panel a la vista. Con los efectos de transparencia de Windows desactivados, los de la app son opacos.
 
 `pnpm --dir app dev` abre la interfaz en el navegador con datos de ejemplo, sin servidor ni mpv. Cada estado tiene su dirección, como `http://localhost:5173/#reproduciendo`; la lista está en `app/src/preview.ts`. En español son iguales con `?es` delante: `http://localhost:5173/?es#reproduciendo`.
 
 | Qué | Dónde |
 | --- | --- |
 | Colores y piezas comunes de la app | `app/src/app.css` |
-| Fondo con las caras enormes | `app/src/Backdrop.svelte` |
 | Textos de la app | `app/src/locales/en.ts` y `es.ts`; cuál toca según el estado lo decide `app/src/texts.ts` |
 | Textos sobre el vídeo | `TEXTS`, en `crates/player/interface/syncview.lua`, y `crates/client/src/texts.rs` |
 | Textos de la página de invitación | `crates/server/src/invitation.rs` |

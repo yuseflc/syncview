@@ -11,9 +11,8 @@
   --line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
   --screen: light-dark(rgb(42 42 42 / 0.9), rgb(66 66 66 / 0.62));
 
-  /* El fondo, las caras enormes que lo ocupan y el cristal que las difumina. */
+  /* El fondo y el cristal de los paneles. */
   --page: light-dark(#ededed, #161616);
-  --ghost: light-dark(#c2c2c2, #333);
   --glass: light-dark(rgb(255 255 255 / 0.58), rgb(48 48 48 / 0.6));
   --blur: blur(22px);
 
