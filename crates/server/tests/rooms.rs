@@ -471,9 +471,11 @@ async fn without_a_proxy_the_header_is_ignored() {
     assert_eq!(extra.err(), Some(Some(NetworkLimit::Rooms)));
 }
 
-async fn get(server: SocketAddr, path: &str, host: &str) -> String {
+async fn get(server: SocketAddr, path: &str, host: &str, languages: &str) -> String {
     let mut stream = TcpStream::connect(server).await.unwrap();
-    let request = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    let request = format!(
+        "GET {path} HTTP/1.1\r\nHost: {host}\r\nAccept-Language: {languages}\r\nConnection: close\r\n\r\n"
+    );
     stream.write_all(request.as_bytes()).await.unwrap();
     let mut response = String::new();
     stream.read_to_string(&mut response).await.unwrap();
@@ -483,7 +485,7 @@ async fn get(server: SocketAddr, path: &str, host: &str) -> String {
 #[tokio::test]
 async fn the_invitation_page_opens_the_app() {
     let server = start().await;
-    let page = get(server, "/j/abcde12345", "sync.example.com").await;
+    let page = get(server, "/j/abcde12345", "sync.example.com", "en").await;
     assert!(page.starts_with("HTTP/1.1 200"));
     let link = r#"href="syncview://join/ABCDE-12345?server=sync.example.com""#;
     assert!(page.contains(link), "{page}");
@@ -493,8 +495,34 @@ async fn the_invitation_page_opens_the_app() {
         "{page}"
     );
 
-    let strange = get(server, "/j/abcde12345", "a\"><script>").await;
+    let strange = get(server, "/j/abcde12345", "a\"><script>", "\"><script>").await;
     assert!(!strange.contains("<script>"), "{strange}");
-    let invalid = get(server, "/j/%3Cscript%3E", "sync.example.com").await;
+    let invalid = get(server, "/j/%3Cscript%3E", "sync.example.com", "en").await;
     assert!(invalid.starts_with("HTTP/1.1 404"));
+}
+
+#[tokio::test]
+async fn the_invitation_page_follows_the_language_of_the_browser() {
+    let server = start().await;
+    for (languages, lang, heading, invalid) in [
+        (
+            "en-US,en;q=0.9",
+            r#"<html lang="en">"#,
+            "invited to room ABCDE-12345",
+            "This invitation link",
+        ),
+        (
+            "es-ES,es;q=0.9,en;q=0.8",
+            r#"<html lang="es">"#,
+            "Te esperan en la sala ABCDE-12345",
+            "Este enlace de invitación",
+        ),
+    ] {
+        let page = get(server, "/j/abcde12345", "sync.example.com", languages).await;
+        assert!(page.contains(lang), "{page}");
+        assert!(page.contains(heading), "{page}");
+        assert!(!page.contains("{{"), "{page}");
+        let error = get(server, "/j/nada", "sync.example.com", languages).await;
+        assert!(error.contains(invalid), "{error}");
+    }
 }
