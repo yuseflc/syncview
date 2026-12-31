@@ -1,12 +1,42 @@
+<div align="center">
+
+<img src="app/icon.svg" width="96" alt="">
+
 # SyncView
 
-App de Windows para ver vídeos a la vez que otras personas. La voz va aparte, por ejemplo en Discord. El vídeo se abre en una ventana de mpv y la app es el panel de control: sala, miembros, chat y permisos.
+**Ve vídeos a la vez que tus amigos, cada uno en su casa.**
 
-Se puede ver:
+[**Descargar para Windows**](https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe)
 
-- un enlace directo (MP4, MKV, m3u8) o de una web compatible con yt-dlp, sin DRM;
-- un archivo local del que cada uno tiene su copia;
-- un archivo local que solo tiene uno y que los demás ven desde su equipo, sin descargarlo entero.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/sala-oscura.png">
+  <img src="docs/sala-clara.png" width="800" alt="Una sala con tres personas: el vídeo que ven, cuánto se adelanta o se retrasa cada una y el chat">
+</picture>
+
+</div>
+
+Creas una sala, pasas el enlace y ponéis un vídeo. Si alguien pausa o salta, pasa en todos los equipos. Si a alguien se le queda cargando, la sala puede esperarle.
+
+- **Sin cuentas.** Solo un nombre, que se queda en tu equipo.
+- **Enlaces de YouTube, Twitch y otras webs**, o directos a un MP4, MKV o m3u8. No funciona con vídeos con DRM, como los de Netflix.
+- **Tus propios archivos.** Los demás pueden usar su copia o verlo desde tu equipo, sin descargarlo entero.
+- **Chat encima del vídeo.** La voz va aparte, por ejemplo en Discord.
+- **Tú decides** si pueden pausar y saltar todos o solo tú.
+- **Hasta 10 personas** por sala.
+
+## Empezar
+
+1. Descarga el instalador y ábrelo. Hace falta Windows 10 u 11 de 64 bits. El instalador aún no está firmado, así que Windows puede avisar de que no conoce la app: para seguir, pulsa «Más información» y «Ejecutar de todas formas».
+2. Escribe tu nombre, pulsa «Crear sala» y pasa el enlace a tus amigos. También necesitan la app.
+3. Pega el enlace de un vídeo o elige un archivo.
+
+Si hace rato que nadie usa el servidor, la primera conexión puede tardar alrededor de un minuto en despertarlo.
+
+¿Algo no va bien? [Cuéntalo aquí](https://github.com/yuseflc/syncview/issues).
+
+---
+
+Lo que sigue es para compilar SyncView, cambiarla o montar tu propio servidor. Las reglas para proponer cambios están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Probarlo en un solo equipo
 
@@ -147,6 +177,8 @@ pnpm --dir app check; pnpm --dir app test
 Quien envía un archivo y quien lo recibe se conectan directamente, así que cada uno conoce la dirección IP del otro. Si no hay camino directo, los datos pasan cifrados por los servidores públicos de iroh. El servidor de salas nunca recibe vídeo.
 
 ## Licencias
+
+Copyright © 2026 Yusef Laroussi. SyncView es software libre con licencia [GNU GPL, versión 3](LICENSE): puedes usarla, modificarla y repartirla, pero si repartes una versión tuya tienes que publicar también su código con la misma licencia. No tiene garantía.
 
 El instalador incluye mpv, yt-dlp y QuickJS-ng, además de la letra Figtree y los iconos de Lucide. Sus licencias están en `app/src-tauri/licenses`.
 

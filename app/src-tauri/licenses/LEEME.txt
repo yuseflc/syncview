@@ -1,3 +1,7 @@
+SyncView
+  Copyright (C) 2026 Yusef Laroussi. Licencia GPL, versión 3 (GPL-3.txt). Sin garantía.
+  Código fuente: https://github.com/yuseflc/syncview
+
 SyncView incluye estos programas, sin modificar. Se ejecutan como procesos separados.
 
 mpv 0.42.0
