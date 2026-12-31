@@ -1,13 +1,5 @@
 @import '@fontsource-variable/figtree';
 
-/* La pantalla es oscura en los dos modos. Va registrada para que se calcule aquí y no dentro de
-   ella, donde el modo ya es siempre el oscuro. */
-@property --screen {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #000;
-}
-
 /* Solo tinta y papel. Cada color tiene su versión clara y oscura, y cambia con `color-scheme`.
    Los que van sobre el cristal son tinta más o menos transparente. */
 :root {
@@ -17,14 +9,20 @@
   --soft: light-dark(rgb(0 0 0 / 0.66), rgb(255 255 255 / 0.68));
   --wash: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1));
   --line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
-  --screen: light-dark(rgb(42 42 42 / 0.9), rgb(40 40 40 / 0.62));
+  --screen: light-dark(rgb(42 42 42 / 0.9), rgb(66 66 66 / 0.62));
 
   /* El fondo, las caras enormes que lo ocupan y el cristal que las difumina. */
-  --page: light-dark(#ededed, #000);
-  --ghost: light-dark(#c2c2c2, #3d3d3d);
-  --glass: light-dark(rgb(255 255 255 / 0.58), rgb(24 24 24 / 0.6));
-  --rim: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14));
+  --page: light-dark(#ededed, #161616);
+  --ghost: light-dark(#c2c2c2, #333);
+  --glass: light-dark(rgb(255 255 255 / 0.58), rgb(48 48 48 / 0.6));
   --blur: blur(22px);
+
+  /* Lo que separa el cristal del fondo. De día le brilla el borde; de noche no lleva línea: le da
+     luz por arriba y su sombra es más honda. */
+  --rim: light-dark(rgb(255 255 255 / 0.9), transparent);
+  --lit: light-dark(transparent, rgb(255 255 255 / 0.07));
+  --shade: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.42));
+  --contact: light-dark(transparent, rgb(0 0 0 / 0.3));
 
   font: 400 0.9375rem/1.45 'Figtree Variable', 'Segoe UI Variable Text', system-ui, sans-serif;
   background: var(--page);
@@ -229,13 +227,33 @@ button.link:hover:not(:disabled) {
   transition: box-shadow 0.15s;
 }
 
-/* Un panel de cristal: difumina lo que tiene detrás y le brilla el borde. */
+/* Un panel de cristal: difumina lo que tiene detrás. */
 .glass {
   background: var(--glass);
   backdrop-filter: var(--blur);
   box-shadow:
     inset 0 0 0 1px var(--rim),
-    0 10px 30px rgb(0 0 0 / 0.08);
+    inset 0 1.5rem 1.5rem -1.5rem var(--lit),
+    0 1px 4px var(--contact),
+    0 10px 30px var(--shade);
+}
+
+/* La pantalla: cristal ahumado en los dos modos, como la ventana del vídeo. Por dentro siempre es de
+   noche. */
+.screen {
+  border-radius: 28px;
+  background: var(--screen);
+  backdrop-filter: var(--blur);
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.14), transparent),
+    inset 0 1.5rem 1.5rem -1.5rem var(--lit),
+    0 1px 4px var(--contact),
+    0 14px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.42));
+}
+
+.screen > * {
+  color-scheme: dark;
+  color: var(--ink);
 }
 
 .field:focus-within {
@@ -291,8 +309,8 @@ dialog::backdrop {
 /* Con los efectos de transparencia de Windows desactivados, los paneles son opacos. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --glass: light-dark(#fff, #161616);
-    --screen: light-dark(#000, #161616);
+    --glass: light-dark(#fff, #262626);
+    --screen: light-dark(#000, #303030);
     --blur: none;
   }
 }

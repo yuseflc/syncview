@@ -12,7 +12,7 @@ use crate::room::CurrentRoom;
 
 /// Gris del fondo de la app en cada modo: `--page` en app/src/app.css.
 const LIGHT_PAGE: u8 = 0xED;
-const DARK_PAGE: u8 = 0;
+const DARK_PAGE: u8 = 0x16;
 
 /// Lo que elige el usuario.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

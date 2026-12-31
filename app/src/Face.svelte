@@ -54,8 +54,9 @@
     fill: var(--ink);
   }
 
+  /* De noche no se rellena: su negro sería un agujero en el gris que tiene detrás. */
   .hollow .body {
-    fill: var(--paper);
+    fill: var(--inside, light-dark(var(--paper), transparent));
     stroke: var(--ink);
     stroke-width: 4;
   }

@@ -15,6 +15,7 @@
   .backdrop {
     --ink: var(--ghost);
     --paper: var(--page);
+    --inside: var(--page);
     position: fixed;
     inset: 0;
     z-index: -1;

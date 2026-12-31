@@ -22,11 +22,12 @@ local ICON = {
     back = "\u{e148}", forward = "\u{e149}",
 }
 
--- Solo negro y blanco: `card` tiñe los paneles, `ink` es la tinta y `page` el fondo sin vídeo.
--- `tint` es lo opaco que es el cristal y `rim` el brillo de su borde.
+-- Solo negro, blanco y grises: `card` tiñe los paneles, `ink` es la tinta, `paper` lo que va sobre
+-- ella y `page` el fondo sin vídeo. `tint` es lo opaco que es el cristal. Lo que lo separa del fondo
+-- es de día el brillo de su borde, `rim`, y de noche una sombra, `shade`.
 local THEMES = {
-    dark = { page = "000000", card = "0A0A0A", ink = "FFFFFF", tint = 0.6, rim = 0.2 },
-    light = { page = "EDEDED", card = "FFFFFF", ink = "000000", tint = 0.68, rim = 0.75 },
+    dark = { page = "161616", card = "262626", paper = "000000", ink = "FFFFFF", tint = 0.7, shade = 0.42 },
+    light = { page = "EDEDED", card = "FFFFFF", paper = "FFFFFF", ink = "000000", tint = 0.68, rim = 0.75 },
 }
 -- Los grises son tinta más o menos transparente, para que se lean sobre cualquier vídeo.
 local SOFT, WASH, TRACK, BUFFER = 0.72, 0.1, 0.18, 0.3
@@ -222,7 +223,12 @@ local function card(x, y, w, h, radius)
     -- Sobre las franjas negras no hay nada que difuminar: ahí es casi opaco.
     local cx, cy = x + w / 2, y + h / 2
     local over_video = cx > margin.x and cx < width - margin.x and cy > margin.y and cy < height - margin.y
-    box(x, y, w, h, radius, paint(theme.card, over_video and theme.tint or 0.94) .. stroke("FFFFFF", 1, theme.rim))
+    -- Sobre el vídeo, la sombra la pone glass.glsl.
+    if theme.shade and not prop["video-params"] then
+        box(x, y + 6 * scale, w, h, radius, paint("000000", theme.shade) .. string.format("\\blur%.1f", 9 * scale))
+    end
+    box(x, y, w, h, radius, paint(theme.card, over_video and theme.tint or 0.94)
+        .. (theme.rim and stroke("FFFFFF", 1, theme.rim) or ""))
 end
 
 local glass = ""
@@ -322,7 +328,7 @@ local function face(name, mood, x, y, size, back)
     local body = SHAPES[seed % #SHAPES + 1]
     local hollow = math.floor(seed / #SHAPES) % 2 == 1
     local u = size / 64
-    local eyes = hollow and theme.ink or back
+    local eyes = hollow and theme.ink or theme.paper
     local before = opacity
     if mood == "asleep" then opacity = opacity * 0.4 end
     if hollow then
@@ -460,7 +466,7 @@ local function hint(x, y, text)
     local w = measure(plain(text), 13, BOLD) + 20 * scale
     local left = math.max(16 * scale, math.min(x - w / 2, width - 16 * scale - w))
     box(left, y - 28 * scale, w, 26 * scale, 13 * scale, paint(theme.ink) .. stroke(theme.card, 1.5))
-    write(left + w / 2, y - 15 * scale, 5, 13, BOLD, theme.card, plain(text))
+    write(left + w / 2, y - 15 * scale, 5, 13, BOLD, theme.paper, plain(text))
 end
 
 -- Altura desde la que los subtítulos quedan por encima de los controles.
@@ -595,10 +601,10 @@ local function dock()
     local r = (over and 24 or 23) * s
     box(middle - r, row - r, 2 * r, 2 * r, r, paint(theme.ink, dim and 0.4 or 1))
     if prop["pause"] or prop["eof-reached"] then
-        shape("M8 5.2L8 18.8L19 12Z", middle - 11 * s, row - 11 * s, 58.6 * s, paint(theme.card) .. stroke(theme.card, 1.3))
+        shape("M8 5.2L8 18.8L19 12Z", middle - 11 * s, row - 11 * s, 58.6 * s, paint(theme.paper) .. stroke(theme.paper, 1.3))
     else
         for _, dx in ipairs({ -7, 2.5 }) do
-            box(middle + dx * s, row - 8 * s, 4.5 * s, 16 * s, 1.75 * s, paint(theme.card))
+            box(middle + dx * s, row - 8 * s, 4.5 * s, 16 * s, 1.75 * s, paint(theme.paper))
         end
     end
     for _, side in ipairs({ { -1, "back", jump_back, texts.back }, { 1, "forward", jump_forward, texts.forward } }) do

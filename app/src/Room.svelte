@@ -140,21 +140,12 @@
     border-radius: 28px;
   }
 
-  /* La pantalla: cristal ahumado en los dos modos, como la ventana del vídeo. */
   .screen {
-    color-scheme: dark;
     position: relative;
     display: grid;
     gap: 1.25rem;
     flex: none;
     padding: 1.5rem;
-    border-radius: 28px;
-    background: var(--screen);
-    backdrop-filter: var(--blur);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.14),
-      0 14px 40px rgb(0 0 0 / 0.16);
-    color: var(--ink);
   }
 
   .notice {

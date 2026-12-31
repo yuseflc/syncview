@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub enum Theme {
     /// Paneles blancos.
     Light,
-    /// Paneles negros.
+    /// Paneles oscuros.
     Dark,
 }
 
