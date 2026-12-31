@@ -1,13 +1,11 @@
 <script lang="ts">
   import Face from './Face.svelte';
-  import Logo from './Logo.svelte';
 
   /** Quién está en la sala. Sus caras se asoman, enormes, por detrás de los paneles. */
   const { names }: { names: string[] } = $props();
 </script>
 
 <div class="backdrop" aria-hidden="true">
-  <span class="logo"><Logo size={880} /></span>
   {#each names.slice(0, 3) as name, place (place)}
     <span class={['face', `place${place}`]}><Face {name} size={420} mood="happy" /></span>
   {/each}
@@ -26,17 +24,6 @@
 
   span {
     position: absolute;
-  }
-
-  .logo {
-    right: -13rem;
-    bottom: -19rem;
-    rotate: -14deg;
-  }
-
-  /* Un parpadeo aquí obligaría a difuminar todo de nuevo. */
-  .backdrop .logo :global(.eye) {
-    transform: none;
   }
 
   .face {

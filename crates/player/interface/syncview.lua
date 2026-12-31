@@ -23,10 +23,10 @@ local ICON = {
 }
 
 -- Solo negro y blanco: `card` tiñe los paneles, `ink` es la tinta y `page` el fondo sin vídeo.
--- `ghost` es la mascota enorme de detrás, `tint` lo opaco que es el cristal y `rim` el brillo de su borde.
+-- `tint` es lo opaco que es el cristal y `rim` el brillo de su borde.
 local THEMES = {
-    dark = { page = "000000", ghost = "3D3D3D", card = "0A0A0A", ink = "FFFFFF", tint = 0.6, rim = 0.2 },
-    light = { page = "EDEDED", ghost = "C2C2C2", card = "FFFFFF", ink = "000000", tint = 0.68, rim = 0.75 },
+    dark = { page = "000000", card = "0A0A0A", ink = "FFFFFF", tint = 0.6, rim = 0.2 },
+    light = { page = "EDEDED", card = "FFFFFF", ink = "000000", tint = 0.68, rim = 0.75 },
 }
 -- Los grises son tinta más o menos transparente, para que se lean sobre cualquier vídeo.
 local SOFT, WASH, TRACK, BUFFER = 0.72, 0.1, 0.18, 0.3
@@ -287,16 +287,15 @@ local function face(name, mood, x, y, size, back)
 end
 
 -- `back` es el color de los ojos. El eco se recorta de verdad, para que se vea lo que hay detrás.
-local function mascot(x, y, size, back, busy, ink)
-    ink = ink or theme.ink
+local function mascot(x, y, size, back, busy)
     local late = 0
     if busy then
         late = 9 * (0.5 - 0.5 * math.cos(mp.get_time() * 4.5)) * size / 64
         animating = true
     end
     local cut = outline(LOGO.hole, x + late, y, size) .. " " .. outline(LOGO.gap, x, y, size)
-    shape(LOGO.echo, x + late, y, size, paint(ink) .. "\\iclip(4," .. cut .. ")")
-    shape(LOGO.body, x, y, size, paint(ink))
+    shape(LOGO.echo, x + late, y, size, paint(theme.ink) .. "\\iclip(4," .. cut .. ")")
+    shape(LOGO.body, x, y, size, paint(theme.ink))
     local u, open = size / 64, mp.get_time() % 5 > 4.85 and 0.12 or 1
     for _, ex in ipairs({ 15.1, 27.7 }) do
         pill(x + ex * u, y + 32 * u, 5.4 * u, 10 * open * u, back)
@@ -699,7 +698,6 @@ local function curtain()
         return
     end
     box(0, 0, width, height, 0, paint(theme.page))
-    mascot(width * 0.6, height * 0.3, height * 1.1, theme.page, false, theme.ghost)
     local size = math.min(128 * s, height * 0.3)
     local sound_only = prop["time-pos"] and room.state ~= "loading"
     local y = height / 2 - size * 0.8
