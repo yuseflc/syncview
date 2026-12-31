@@ -46,7 +46,7 @@
       {copied ? texts.copied : texts.copy}
     </button>
     <span class="space"></span>
-    <span class="switch glass"><LanguageSwitch short /></span>
+    <LanguageSwitch />
     <span class="switch glass"><ThemeSwitch bind:theme /></span>
     <button class="glass" onclick={onleave}>
       <Icon name="log-out" size={16} /> {texts.leave}

@@ -29,7 +29,7 @@ Creas una sala, pasas el enlace y ponéis un vídeo. Si alguien pausa o salta, p
 ## Empezar
 
 1. Descarga el instalador y ábrelo. Hace falta Windows 10 u 11 de 64 bits. El instalador aún no está firmado, así que Windows puede avisar de que no conoce la app: para seguir, pulsa «Más información» y «Ejecutar de todas formas».
-2. La app empieza en inglés: elige «Español» arriba a la derecha.
+2. La app empieza en inglés: pulsa el globo, arriba a la derecha, y elige «Español».
 3. Escribe tu nombre, pulsa «Crear sala» y pasa el enlace a tus amigos. También necesitan la app.
 4. Pega el enlace de un vídeo o elige un archivo.
 

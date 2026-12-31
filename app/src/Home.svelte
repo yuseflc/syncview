@@ -106,7 +106,7 @@
   <header>
     <Logo size={34} busy={entering} />
     <h1>SyncView</h1>
-    <span class="switch glass"><LanguageSwitch /></span>
+    <LanguageSwitch />
     <span class="switch glass"><ThemeSwitch bind:theme /></span>
   </header>
 
