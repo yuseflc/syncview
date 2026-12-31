@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SyncView",
+  "identifier": "app.syncview.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SyncView",
+        "width": 1040,
+        "height": 700,
+        "minWidth": 760,
+        "minHeight": 560,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../tools/mpv/mpv.exe": "mpv/mpv.exe",
+      "../../tools/mpv/vulkan-1.dll": "mpv/vulkan-1.dll",
+      "../../tools/yt-dlp/yt-dlp.exe": "yt-dlp/yt-dlp.exe",
+      "../../tools/yt-dlp/qjs.exe": "yt-dlp/qjs.exe",
+      "../../crates/player/interface/syncview.lua": "player/syncview.lua",
+      "../../crates/player/interface/glass.glsl": "player/glass.glsl",
+      "../../crates/player/interface/fonts/*": "player/fonts/",
+      "licenses/*": "licenses/"
+    },
+    "windows": {
+      "nsis": {
+        "languages": [
+          "Spanish"
+        ],
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "syncview"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "",
+      "endpoints": [],
+      "requireSignedVersion": true
+    }
+  }
+}

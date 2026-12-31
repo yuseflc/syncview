@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala {{code}} en SyncView</title>
+<meta property="og:title" content="Te esperan en una sala de SyncView">
+<meta property="og:description" content="Abre el enlace para ver el vídeo a la vez que los demás.">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url={{link}}">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#fff, #000);
+    --ink: light-dark(#000, #fff);
+    --soft: light-dark(rgb(0 0 0 / .66), rgb(255 255 255 / .68));
+    --page: light-dark(#ededed, #000);
+    --ghost: light-dark(#c2c2c2, #3d3d3d);
+  }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--page); color: var(--ink); overflow-x: hidden;
+    font: 1.0625rem/1.5 Figtree, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  main {
+    box-sizing: border-box; width: min(29rem, calc(100vw - 2rem)); margin: 1rem 0; padding: 2.25rem; border-radius: 2rem;
+    background: light-dark(rgb(255 255 255 / .58), rgb(24 24 24 / .6)); backdrop-filter: blur(22px);
+    box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .14)), 0 10px 30px rgb(0 0 0 / .08);
+  }
+  .logo { display: block; width: 6rem; margin: 0 0 1.5rem -.5rem; fill: currentColor; }
+  .ghost { position: fixed; z-index: -1; left: 38%; top: 22%; width: 125vmin; rotate: -14deg; fill: var(--ghost); }
+  h1 { margin: 0 0 .75rem; font-size: 2.25rem; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  p { margin: 0 0 1.75rem; color: var(--soft); }
+  .open {
+    display: block; padding: .9375rem 1.25rem; border-radius: 99px; text-align: center;
+    background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none;
+  }
+  .open:hover { opacity: .85; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 99px; }
+  small { display: block; margin-top: 1.5rem; color: var(--soft); font-size: .9375rem; }
+</style>
+</head>
+<body>
+<svg class="ghost" viewBox="0 0 64 64" aria-hidden="true">
+  <mask id="gap"><rect width="64" height="64" fill="#fff"/><path fill="#000" d="M2.45 15.1C2.45 11.35 4.48 7.9 7.76 6.09C11.04 4.27 15.04 4.38 18.21 6.37L45.21 23.27C48.22 25.15 50.05 28.45 50.05 32C50.05 35.55 48.22 38.85 45.21 40.73L18.21 57.63C15.04 59.62 11.04 59.73 7.76 57.91C4.48 56.1 2.45 52.65 2.45 48.9Z"/></mask>
+  <mask id="face"><rect width="64" height="64" fill="#fff"/><path d="M15.1 29.7v4.6M27.7 29.7v4.6" stroke="#000" stroke-width="5.4" stroke-linecap="round"/></mask>
+  <g id="logo">
+  <path mask="url(#gap)" fill-rule="evenodd" d="M16.85 15.1C16.85 12.41 18.31 9.93 20.66 8.63C23.02 7.32 25.9 7.4 28.18 8.83L55.18 25.73C57.34 27.08 58.65 29.45 58.65 32C58.65 34.55 57.34 36.92 55.18 38.27L28.18 55.17C25.9 56.6 23.02 56.68 20.66 55.37C18.31 54.07 16.85 51.59 16.85 48.9ZM19.85 15.1C19.85 13.5 20.72 12.03 22.12 11.25C23.52 10.48 25.23 10.52 26.58 11.37L53.58 28.27C54.87 29.07 55.65 30.48 55.65 32C55.65 33.52 54.87 34.93 53.58 35.73L26.58 52.63C25.23 53.48 23.52 53.52 22.12 52.75C20.72 51.97 19.85 50.5 19.85 48.9Z"/>
+  <path mask="url(#face)" d="M5.35 15.1C5.35 12.41 6.81 9.93 9.16 8.63C11.52 7.32 14.4 7.4 16.68 8.83L43.68 25.73C45.84 27.08 47.15 29.45 47.15 32C47.15 34.55 45.84 36.92 43.68 38.27L16.68 55.17C14.4 56.6 11.52 56.68 9.16 55.37C6.81 54.07 5.35 51.59 5.35 48.9Z"/>
+  </g>
+</svg>
+<main>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>
+  <h1>Te esperan en la sala {{code}}</h1>
+  <p>El navegador te pedirá permiso para abrir SyncView. Si no aparece nada, pulsa el botón.</p>
+  <a class="open" href="{{link}}">Abrir SyncView</a>
+  <small>¿No tienes la app? {{download}}</small>
+</main>
+</body>
+</html>

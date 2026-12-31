@@ -1,0 +1,3 @@
+* text=auto
+# Git los ejecuta con sh, que no entiende los finales de línea de Windows.
+/.githooks/* text eol=lf

@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+blake3 = "1.8.9"
+axum = { version = "0.8.9", features = ["ws"] }
+clap = { version = "4.6.10", features = ["derive"] }
+client = { path = "crates/client" }
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+getrandom = "0.4.4"
+player = { path = "crates/player" }
+protocol = { path = "crates/protocol" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+server = { path = "crates/server" }
+sync-core = { path = "crates/sync-core" }
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = "0.29.0"
+tracing = "0.1.45"
+transfer = { path = "crates/transfer" }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+url = "2.5.9"
+windows-sys = "0.101.0"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
