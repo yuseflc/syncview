@@ -283,13 +283,13 @@
     background: var(--line);
     translate: -50% 0;
     transition:
-      width 0.25s ease-out,
+      width 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
       background 0.25s;
   }
 
   .name:focus-within::after {
-    width: 100%;
-    background: var(--ink);
+    width: 9rem;
+    background: light-dark(rgb(0 0 0 / 0.36), rgb(255 255 255 / 0.42));
   }
 
   .ways {

@@ -24,6 +24,9 @@
   --shade: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.42));
   --contact: light-dark(transparent, rgb(0 0 0 / 0.3));
 
+  /* La casilla en la que se escribe. */
+  --halo: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+
   font: 400 0.9375rem/1.45 'Figtree Variable', 'Segoe UI Variable Text', system-ui, sans-serif;
   background: var(--page);
   color: var(--ink);
@@ -224,7 +227,10 @@ button.link:hover:not(:disabled) {
   border-radius: 999px;
   background: var(--wash);
   color: var(--soft);
-  transition: box-shadow 0.15s;
+  outline: 0 solid transparent;
+  transition:
+    background 0.25s,
+    outline 0.25s ease-out;
 }
 
 /* Un panel de cristal: difumina lo que tiene detrás. */
@@ -256,8 +262,14 @@ button.link:hover:not(:disabled) {
   color: var(--ink);
 }
 
+/* Al escribir, la casilla destaca un poco más del panel y le sale un halo. */
 .field:focus-within {
-  box-shadow: 0 0 0 2px var(--ink);
+  outline: 5px solid var(--halo);
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
+}
+
+.field.glass:focus-within {
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(74 74 74 / 0.7));
 }
 
 .field input {
