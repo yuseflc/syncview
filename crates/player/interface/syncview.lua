@@ -585,7 +585,7 @@ local function dock()
     local row = y + 27 * s
     local position = dragging == "timeline" and drag_value * (prop["duration"] or 0) or prop["time-pos"]
     write(x + 24 * s, row, 4, 14, BOLD, theme.ink, clock(position))
-    write(x + w - 24 * s, row, 6, 14, REGULAR, theme.ink, prop["duration"] and clock(prop["duration"]) or "–:––", SOFT)
+    write(x + w - 24 * s, row, 6, 14, REGULAR, theme.ink, prop["duration"] and clock(prop["duration"]) or "-:--", SOFT)
     timeline(x + 24 * s + time_width, row, w - 48 * s - 2 * time_width, above)
 
     row = y + 66 * s

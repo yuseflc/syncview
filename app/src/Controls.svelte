@@ -103,7 +103,7 @@
       oninput={(event) => (dragged = event.currentTarget.valueAsNumber)}
       onchange={seek}
     />
-    <span class="time muted">{duration === null ? '–:––' : formatTime(duration)}</span>
+    <span class="time muted">{duration === null ? '-:--' : formatTime(duration)}</span>
   </div>
 
   <div class="buttons">
