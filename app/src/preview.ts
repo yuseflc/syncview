@@ -1,7 +1,7 @@
 // Pantallas de ejemplo para diseñar en un navegador, sin la parte Rust: `pnpm dev` y elegir
-// una con #inicio, #entrando, #vacia, #reproduciendo, #esperando, #archivo, #ofrecido, #recibiendo,
-// #enviando, #distinto, #fallo o #corte. Al crear una sala o entrar, el servidor nunca termina de
-// despertar.
+// una con #inicio, #entrando, #vacia, #abriendo, #reproduciendo, #esperando, #archivo, #ofrecido,
+// #recibiendo, #enviando, #distinto, #fallo o #corte. Al crear una sala o entrar, el servidor nunca
+// termina de despertar.
 // Salen en inglés; con ?es delante de la almohadilla, en español: `/?es#reproduciendo`.
 
 import { emit } from '@tauri-apps/api/event';
@@ -107,6 +107,15 @@ const scenes: Record<string, () => View | null> = {
   inicio: () => null,
   entrando: () => waking(),
   vacia: () => view({ media: null, members: [member(1, 'Ana', { player: 'missing' }), member(2, 'Luis', { player: 'missing', ready: true })], clock: { state: 'paused', position: 0 } }, {}, idle),
+  abriendo: () =>
+    view(
+      {
+        clock: { state: 'paused', position: 0 },
+        members: [member(1, 'Ana', { player: 'loading' }), member(2, 'Luis', { player: 'loading' })],
+      },
+      {},
+      { state: { kind: 'loading' }, title: null, duration: null },
+    ),
   reproduciendo: () => view(playing),
   esperando: () =>
     view({

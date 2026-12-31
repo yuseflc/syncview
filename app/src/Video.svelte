@@ -24,12 +24,11 @@
   const texts = $derived(t().video);
   const owner = $derived(nameOf(room.media?.owner) ?? null);
   const ownerName = $derived(owner ?? t().someoneGone);
+  /** `null` mientras se abre un enlace: su título no se sabe hasta que carga. */
   const title = $derived.by(() => {
     if (media?.kind !== 'url') return media?.name ?? null;
     const stopped = player.state.kind === 'failed' || player.state.kind === 'closed';
-    return (
-      player.title ?? (stopped ? media.url.replace(/^https?:\/\/(www\.)?/, '') : texts.opening)
-    );
+    return player.title ?? (stopped ? media.url.replace(/^https?:\/\/(www\.)?/, '') : null);
   });
   const site = $derived(media?.kind === 'url' ? new URL(media.url).hostname : null);
   const choosing = $derived(room.can_control && (changing || !media));
@@ -73,7 +72,11 @@
   {#if media}
     <div class="title">
       <div>
-        <h1 {title}>{title}</h1>
+        {#if title === null}
+          <h1 class="bone"><span class="hidden">{texts.opening}</span></h1>
+        {:else}
+          <h1 {title}>{title}</h1>
+        {/if}
         <p class="muted">{mine ? texts.yours(site) : texts.addedBy(ownerName, site)}</p>
       </div>
       {#if room.can_control && !changing}
@@ -199,6 +202,16 @@
 
   h1 + p {
     margin-top: 0.375rem;
+  }
+
+  .title > div {
+    flex: 1;
+  }
+
+  h1.bone {
+    position: relative;
+    width: min(22rem, 100%);
+    height: 2rem;
   }
 
   .choose {
