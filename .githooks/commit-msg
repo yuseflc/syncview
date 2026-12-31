@@ -1,0 +1,33 @@
+#!/bin/sh
+# Comprueba el mensaje de un commit según CONTRIBUTING.md. También lo usa pre-push.
+
+types='Feature|Fix|HotFix|Backend|Design|Refactor|Perf|Docs|Test|Build|CI|Chore|Revert|Release'
+
+fail() {
+    echo "commit-msg: $1" >&2
+    echo "  Las reglas están en CONTRIBUTING.md, en «Commits»." >&2
+    exit 1
+}
+
+# Sin lo que git descarta: el diff de «commit --verbose» y los comentarios.
+message=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "$1")
+subject=$(printf '%s\n' "$message" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+# Desaparecen con «git rebase --autosquash». pre-push detiene los que queden.
+case $subject in 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;; esac
+
+printf '%s\n' "$subject" | grep -Eq "^\[($types)\] [^[:space:]]" ||
+    fail "el asunto tiene que ser «[Tipo] Asunto», con uno de estos tipos: $(echo "$types" | tr '|' ' ')"
+printf '%s\n' "$subject" | grep -Eq '^\[[A-Za-z]+\] [a-z]+( |$)' &&
+    fail "el asunto empieza con mayúscula: «$subject»"
+[ "$(printf '%s' "$subject" | wc -m)" -le 72 ] || fail "el asunto pasa de 72 caracteres"
+case $subject in *.) fail "el asunto no lleva punto final" ;; esac
+[ -z "$(printf '%s\n' "$message" | sed '/./,$!d' | sed -n 2p)" ] ||
+    fail "falta una línea en blanco entre el asunto y el cuerpo"
+
+ai='anthropic|openai|copilot|codex|chatgpt|cursor(agent)?|gemini|devin(-ai[^ ]*)? *<|claude( (code|opus|sonnet|haiku|fable).*)? *<'
+printf '%s\n' "$message" | grep -Eiq "^co-authored-by:.*($ai)" &&
+    fail "una IA no puede ser coautora: quita su línea Co-Authored-By"
+printf '%s\n' "$message" | grep -Eiq '^[^a-z]*generated (with|by) .*(claude|copilot|codex|chatgpt|cursor|gemini|devin)' &&
+    fail "quita la línea «Generated with»"
+exit 0

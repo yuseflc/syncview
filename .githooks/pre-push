@@ -1,0 +1,45 @@
+#!/bin/sh
+# Mantiene lineales staging y main. Las demás ramas se suben como se quiera.
+
+remote=$1
+
+fail() {
+    echo "pre-push: $1" >&2
+    exit 1
+}
+
+while read -r _ new ref old; do
+    case $ref in refs/heads/staging | refs/heads/main) ;; *) continue ;; esac
+    branch=${ref#refs/heads/}
+
+    # Git representa con ceros un commit que no existe.
+    case $new in *[!0]*) ;; *) fail "$branch no se puede borrar" ;; esac
+    case $old in
+        *[!0]*)
+            git cat-file -e "$old^{commit}" 2>/dev/null ||
+                fail "$branch tiene commits que no tienes. Ejecuta: git fetch $remote"
+            git merge-base --is-ancestor "$old" "$new" ||
+                fail "no es un avance directo de $branch. Ejecuta: git fetch $remote && git rebase $remote/staging"
+            range=$old..$new
+            ;;
+        *) range=$new ;;
+    esac
+
+    if [ "$branch" = main ]; then
+        git merge-base --is-ancestor "$new" "refs/remotes/$remote/staging" 2>/dev/null ||
+            fail "main solo recibe lo que ya está en $remote/staging"
+    fi
+
+    [ -z "$(git rev-list --merges "$range")" ] ||
+        fail "hay commits de merge. Ejecuta: git rebase $remote/staging"
+
+    file=$(mktemp) || exit 1
+    trap 'rm -f "$file"' EXIT
+    for commit in $(git rev-list --reverse "$range"); do
+        git log -1 --format=%B "$commit" >"$file"
+        head -n 1 "$file" | grep -Eq '^(fixup|squash|amend)! ' &&
+            fail "$commit es un fixup. Ejecuta: git rebase -i --autosquash $remote/staging"
+        "$(dirname "$0")/commit-msg" "$file" || fail "hay que cambiar el mensaje de $commit"
+    done
+done
+exit 0
