@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeMember, formatDrift, formatSize, formatTime, waitingFor } from './texts';
+import {
+  describeEnd,
+  describeMember,
+  formatDrift,
+  formatSize,
+  formatTime,
+  waitingFor,
+} from './texts';
 import type { Member, Room } from './types';
 
 const member = (changes: Partial<Member> = {}): Member => ({
@@ -58,6 +65,19 @@ describe('estado de un miembro', () => {
     const different = member({ ready: true, check: { result: 'different' } });
     expect(describeMember(different).mood).toBe('upset');
     expect(describeMember(member({ ready: true }))).toEqual({ text: 'Listo', mood: 'happy' });
+  });
+});
+
+describe('por qué no se puede entrar', () => {
+  it('distingue el límite de la red de un servidor lleno', () => {
+    const texts = [
+      describeEnd({ kind: 'limited', limit: 'rooms' }),
+      describeEnd({ kind: 'limited', limit: 'connections' }),
+      describeEnd({ kind: 'refused', reason: 'busy' }),
+    ];
+    expect(texts[0]).toContain('Desde tu red ya hay demasiadas salas');
+    expect(texts[1]).toContain('Desde tu red ya hay demasiada gente');
+    expect(texts[2]).toContain('El servidor no admite más salas');
   });
 });
 

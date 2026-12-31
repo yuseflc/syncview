@@ -1,6 +1,6 @@
 //! Lo que ve la interfaz.
 
-use protocol::{ChatText, FileCheck, MemberId, Name, Refusal, RoomCode, Snapshot};
+use protocol::{ChatText, FileCheck, MemberId, Name, NetworkLimit, Refusal, RoomCode, Snapshot};
 use serde::Serialize;
 
 /// Estado completo de la sesión. Se envía entero en cada cambio.
@@ -40,6 +40,11 @@ pub enum EndReason {
     Refused {
         /// Motivo.
         reason: Refusal,
+    },
+    /// Desde la red de este usuario ya hay demasiado abierto.
+    Limited {
+        /// Qué hay de más.
+        limit: NetworkLimit,
     },
 }
 

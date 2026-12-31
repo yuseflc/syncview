@@ -50,7 +50,8 @@ export type PlayerState =
 
 export type EndReason =
   | { kind: 'unreachable' }
-  | { kind: 'refused'; reason: 'version' | 'not_found' | 'full' | 'busy' };
+  | { kind: 'refused'; reason: 'version' | 'not_found' | 'full' | 'busy' }
+  | { kind: 'limited'; limit: 'connections' | 'rooms' };
 
 /** Envío del archivo entre este equipo y otro de la sala. */
 export type Transfer =

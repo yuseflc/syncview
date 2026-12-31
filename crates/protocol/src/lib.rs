@@ -10,8 +10,8 @@ mod text;
 
 pub use media::{FileInfo, InvalidMedia, Media, MediaUrl, is_private_ip};
 pub use messages::{
-    ClientMessage, Control, FileCheck, Hello, Member, MemberId, PlayerStatus, Refusal,
-    ServerMessage, SharedMedia, Snapshot, Status, Token,
+    ClientMessage, Control, FileCheck, Hello, Member, MemberId, NetworkLimit, PlayerStatus,
+    Refusal, ServerMessage, SharedMedia, Snapshot, Status, Token,
 };
 pub use playback::{Action, RoomState, ServerTime};
 pub use text::{ChatText, InvalidText, Name, RoomCode};

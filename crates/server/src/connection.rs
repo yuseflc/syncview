@@ -4,12 +4,13 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use axum::extract::ws::{Message, WebSocket};
-use protocol::{ClientMessage, ServerMessage};
+use protocol::{ClientMessage, Refusal, ServerMessage};
 use sync_core::{Room, RoomError};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::time::timeout;
 
 use crate::limits::RateLimit;
+use crate::networks::Permit;
 use crate::rooms::{EnterError, Entry, Rooms};
 
 const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
@@ -26,7 +27,11 @@ const MESSAGES: (f64, f64) = (20.0, 60.0);
 const CHAT: (f64, f64) = (1.0, 6.0);
 
 /// Atiende a un cliente hasta que se va, falla o incumple el protocolo.
-pub(crate) async fn attend(socket: &mut WebSocket, rooms: &Rooms) -> anyhow::Result<()> {
+pub(crate) async fn attend(
+    socket: &mut WebSocket,
+    rooms: &Rooms,
+    permit: &Permit,
+) -> anyhow::Result<()> {
     let hello = match timeout(HELLO_TIMEOUT, receive(socket))
         .await
         .context("no hello in time")??
@@ -35,10 +40,17 @@ pub(crate) async fn attend(socket: &mut WebSocket, rooms: &Rooms) -> anyhow::Res
         Some(ClientMessage::Hello(hello)) => hello,
         Some(_) => bail!("the first message was not hello"),
     };
-    let entry = match rooms.enter(hello) {
+    let entry = match rooms.enter(hello, permit) {
         Ok(entry) => entry,
         Err(EnterError::Refused(reason)) => {
-            return send(socket, &ServerMessage::Refused { reason }).await;
+            let limit = None;
+            return send(socket, &ServerMessage::Refused { reason, limit }).await;
+        }
+        Err(EnterError::Limited(limit)) => {
+            tracing::info!(?limit, "a network reached its limit");
+            let reason = Refusal::Busy;
+            let limit = Some(limit);
+            return send(socket, &ServerMessage::Refused { reason, limit }).await;
         }
         Err(error) => return Err(error.into()),
     };

@@ -77,6 +77,11 @@ export function describeEnd(reason: EndReason): string {
   if (reason.kind === 'unreachable') {
     return 'No se puede conectar con el servidor. Comprueba tu conexión y la dirección del servidor.';
   }
+  if (reason.kind === 'limited') {
+    return reason.limit === 'rooms'
+      ? 'Desde tu red ya hay demasiadas salas abiertas. Entra en una de ellas o prueba dentro de un rato.'
+      : 'Desde tu red ya hay demasiada gente conectada. Prueba dentro de un rato.';
+  }
   switch (reason.reason) {
     case 'not_found':
       return 'Esa sala ya no existe. Se cierra cuando salen todos: pide un enlace nuevo.';

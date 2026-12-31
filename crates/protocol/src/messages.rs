@@ -215,6 +215,9 @@ pub struct Snapshot {
 }
 
 /// Motivos por los que el servidor no deja entrar.
+///
+/// Una app no entiende los que se añadan después de publicarla. Los nuevos van en otro campo de
+/// [`ServerMessage::Refused`], junto a uno de estos.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Refusal {
@@ -226,6 +229,16 @@ pub enum Refusal {
     Full,
     /// El servidor no admite más salas.
     Busy,
+}
+
+/// Límites que comparten todos los que se conectan desde la misma red.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NetworkLimit {
+    /// Conexiones simultáneas.
+    Connections,
+    /// Salas abiertas que se han creado desde ella.
+    Rooms,
 }
 
 /// Mensajes del servidor al cliente.
@@ -247,6 +260,10 @@ pub enum ServerMessage {
     Refused {
         /// Motivo.
         reason: Refusal,
+        /// Límite de su red que se ha alcanzado. Entonces el motivo es [`Refusal::Busy`], que es
+        /// lo que leen las apps anteriores a este campo.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        limit: Option<NetworkLimit>,
     },
     /// Respuesta a `Ping`.
     Pong {
@@ -289,6 +306,36 @@ mod tests {
         let json = r#"{"type":"action","id":3,"media":2,"playing":false,"position":1.5,"at":9.0}"#;
         assert_eq!(serde_json::to_string(&action).unwrap(), json);
         assert_eq!(serde_json::from_str::<ClientMessage>(json).unwrap(), action);
+    }
+
+    #[test]
+    fn older_apps_and_servers_understand_a_refusal() {
+        // Tal y como era este mensaje en la primera versión.
+        #[derive(Debug, PartialEq, Deserialize)]
+        #[serde(tag = "type", rename_all = "snake_case")]
+        enum First {
+            Refused { reason: Refusal },
+        }
+
+        let reason = Refusal::Busy;
+        let limited = ServerMessage::Refused {
+            reason,
+            limit: Some(NetworkLimit::Rooms),
+        };
+        let json = r#"{"type":"refused","reason":"busy","limit":"rooms"}"#;
+        assert_eq!(serde_json::to_string(&limited).unwrap(), json);
+        assert_eq!(
+            serde_json::from_str::<ServerMessage>(json).unwrap(),
+            limited
+        );
+        let first: First = serde_json::from_str(json).unwrap();
+        assert_eq!(first, First::Refused { reason });
+
+        let limit = None;
+        let plain = ServerMessage::Refused { reason, limit };
+        let json = r#"{"type":"refused","reason":"busy"}"#;
+        assert_eq!(serde_json::to_string(&plain).unwrap(), json);
+        assert_eq!(serde_json::from_str::<ServerMessage>(json).unwrap(), plain);
     }
 
     #[test]

@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
-use protocol::{ClientMessage, Hello, MAX_SERVER_MESSAGE_BYTES, Refusal, ServerMessage};
+use protocol::{ClientMessage, Hello, MAX_SERVER_MESSAGE_BYTES, ServerMessage};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
@@ -144,7 +144,7 @@ struct Worker {
 enum Outcome {
     /// El usuario se ha ido, o la app ya no escucha.
     Left,
-    Refused(Refusal),
+    Refused(EndReason),
     Lost {
         error: String,
         /// Puede que el servidor esté despertando.
@@ -169,7 +169,7 @@ impl Worker {
             };
             let ended = match outcome {
                 Outcome::Left => return,
-                Outcome::Refused(reason) => EndReason::Refused { reason },
+                Outcome::Refused(reason) => reason,
                 Outcome::Lost { error, waking } => {
                     tracing::warn!(%error, "connection lost");
                     let event = if self.joined {
@@ -228,7 +228,12 @@ impl Worker {
                 message = timeout(SILENCE, receive(&mut socket)) => {
                     let message = message.map_err(|_| LinkError::Silent)??;
                     match &message {
-                        ServerMessage::Refused { reason } => return Ok(Outcome::Refused(*reason)),
+                        ServerMessage::Refused { reason, limit } => {
+                            return Ok(Outcome::Refused(match *limit {
+                                Some(limit) => EndReason::Limited { limit },
+                                None => EndReason::Refused { reason: *reason },
+                            }));
+                        }
                         ServerMessage::Welcome { code, token, .. } => {
                             self.hello.room = Some(code.clone());
                             self.hello.resume = Some(*token);
@@ -492,6 +497,25 @@ mod tests {
         };
         assert_eq!(reason, EndReason::Unreachable);
         assert!(started.elapsed() >= QUICK.wake);
+    }
+
+    #[tokio::test]
+    async fn a_network_with_too_many_rooms_is_told_so() {
+        let (listener, address) = listen().await;
+        tokio::spawn(server::serve(listener, server::Config::default()));
+        let mut rooms = Vec::new();
+        for _ in 0..server::ROOMS_PER_NETWORK {
+            let mut link = open(&address, PATIENCE);
+            assert!(matches!(next(&mut link).await, LinkEvent::Message { .. }));
+            rooms.push(link);
+        }
+        let LinkEvent::Ended(reason) = next(&mut open(&address, PATIENCE)).await else {
+            panic!("ha podido crear otra");
+        };
+        let limit = protocol::NetworkLimit::Rooms;
+        assert_eq!(reason, EndReason::Limited { limit });
+        let json = r#"{"kind":"limited","limit":"rooms"}"#;
+        assert_eq!(serde_json::to_string(&reason).unwrap(), json);
     }
 
     #[tokio::test]

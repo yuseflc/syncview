@@ -76,9 +76,18 @@ Muestra una dirección `https://….trycloudflare.com`. Escríbela en la app, en
 | --- | --- | --- |
 | `SYNCVIEW_ADDRESS` | Dirección y puerto | `127.0.0.1:8080` |
 | `SYNCVIEW_DOWNLOAD_URL` | Descarga de la app en la página de invitación (`https`) | ninguna |
+| `SYNCVIEW_IP_HEADER` | Cabecera en la que el proxy de delante escribe la IP del cliente | `CF-Connecting-IP` en Render; ninguna en los demás sitios |
 | `RUST_LOG` | Detalle del registro | `info` |
 
 También hay un `Dockerfile`. El servidor habla HTTP: fuera de casa hay que ponerlo detrás de algo que añada `https`, como un túnel de Cloudflare. Las salas viven en memoria y se pierden al reiniciarlo.
+
+### Límites por red
+
+Para que una sola persona no ocupe el servidor, desde cada dirección IP se admiten a la vez 60 conexiones y 20 salas creadas. Son holgados porque una casa, una residencia o una red móvil comparten dirección. Hay otras 60 conexiones reservadas a quien vuelve a su sitio tras un corte. Los números están en `crates/server/src/networks.rs`.
+
+- En IPv6 se cuenta cada bloque /56, que es lo que suele tener una casa, y cada /48 con el cuádruple de margen.
+- La IP sale de la conexión. Detrás de un proxy esa es la del proxy, y hay que decir en qué cabecera viene la buena. Solo vale una que el cliente no pueda escribir: Cloudflare rechaza las peticiones que ya traen `CF-Connecting-IP`, pero en `X-Forwarded-For` conserva lo que haya puesto cualquiera.
+- Sin proxy no hay que definir `SYNCVIEW_IP_HEADER`: cualquiera podría inventarse su IP.
 
 ## Instalador
 
@@ -174,7 +183,7 @@ pnpm --dir app check; pnpm --dir app test
 
 ## Privacidad
 
-Quien envía un archivo y quien lo recibe se conectan directamente, así que cada uno conoce la dirección IP del otro. Si no hay camino directo, los datos pasan cifrados por los servidores públicos de iroh. El servidor de salas nunca recibe vídeo.
+Quien envía un archivo y quien lo recibe se conectan directamente, así que cada uno conoce la dirección IP del otro. Si no hay camino directo, los datos pasan cifrados por los servidores públicos de iroh. El servidor de salas nunca recibe vídeo. Cuenta cuántas conexiones y salas tiene abiertas cada dirección IP, solo en memoria: no la guarda en disco ni la escribe en el registro.
 
 ## Licencias
 
