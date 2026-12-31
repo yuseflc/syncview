@@ -121,16 +121,24 @@ h2 {
   }
 }
 
-/* Una frase sobre el vídeo y lo que se puede hacer. */
+/* Una frase sobre el vídeo y lo que se puede hacer. Si no caben a la par, los botones van debajo. */
 .state {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
 }
 
-.state .detail {
-  grid-column: 1 / -1;
+.state > p {
+  flex: 1 1 11rem;
+}
+
+.state > :not(p) {
+  margin-left: auto;
+}
+
+.state > .detail {
+  flex-basis: 100%;
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
