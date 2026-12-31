@@ -17,7 +17,7 @@
   --soft: light-dark(rgb(0 0 0 / 0.66), rgb(255 255 255 / 0.68));
   --wash: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1));
   --line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
-  --screen: light-dark(rgb(0 0 0 / 0.74), rgb(40 40 40 / 0.62));
+  --screen: light-dark(rgb(42 42 42 / 0.9), rgb(40 40 40 / 0.62));
 
   /* El fondo, las caras enormes que lo ocupan y el cristal que las difumina. */
   --page: light-dark(#ededed, #000);
