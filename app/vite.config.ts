@@ -9,6 +9,11 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ['**/src-tauri/**'] },
   },
-  // WebView2 se actualiza con Windows, así que no hacen falta versiones antiguas.
-  build: { target: 'chrome130', reportCompressedSize: false },
+  build: {
+    // WebView2 se actualiza con Windows, así que no hacen falta versiones antiguas.
+    target: 'chrome130',
+    // La CSP de tauri.conf.json no deja cargar una letra incrustada en el CSS.
+    assetsInlineLimit: 0,
+    reportCompressedSize: false,
+  },
 });
