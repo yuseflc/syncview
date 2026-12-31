@@ -1,0 +1,10 @@
+{
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/yuseflc/syncview/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

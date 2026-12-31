@@ -1,7 +1,7 @@
 //! Versiones nuevas de la app.
 //!
-//! La dirección donde se publican y la clave que las firma están en la configuración de Tauri.
-//! Mientras no haya dirección, la app no busca nada.
+//! La dirección donde se publican y la clave que las firma están en `tauri.release.conf.json`, que
+//! solo usa `app/release.mjs`. En las demás compilaciones no hay dirección y la app no busca nada.
 
 use tauri::{AppHandle, State};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};

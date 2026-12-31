@@ -95,35 +95,33 @@ Para que una sola persona no ocupe el servidor, desde cada dirección IP se admi
 cd app; pnpm tauri build
 ```
 
-El resultado queda en `target\release\bundle\nsis\`. Para que la app use otro servidor de fábrica, define `SYNCVIEW_SERVER` antes de compilar.
+El resultado queda en `target\release\bundle\nsis\`. Sirve para probar: usa el servidor de este equipo, salvo que definas `SYNCVIEW_SERVER` antes de compilar, y no busca actualizaciones.
 
-### Actualizaciones de la app
+## Publicar una versión
 
-Están preparadas pero apagadas: hace falta una clave que firme las versiones y una dirección `https` donde publicarlas.
+```powershell
+pnpm --dir app release 0.2.0
+```
 
-1. Crea la clave. La privada no se sube a ningún sitio; si se pierde, las apps instaladas no podrán actualizarse.
+Cambia el número, compila la app con el servidor de verdad, pide la contraseña de la clave para firmarla y pregunta antes de publicarla en las [versiones de este repositorio](https://github.com/yuseflc/syncview/releases). Las apps instaladas la ofrecen la próxima vez que se abren.
 
-   ```powershell
-   cd app; pnpm tauri signer generate -w $HOME\.tauri\syncview.key
-   ```
+El repositorio tiene que ser público: si no, las apps no pueden descargar nada y el guion se niega a publicar. Tampoco puede haber cambios sin commit. Al publicar se crea el commit `[Release]` con el número y se sube su etiqueta; el commit hay que llevarlo a `staging` como cualquier otro. Si algo falla, se puede repetir con el mismo número.
 
-2. En `app/src-tauri/tauri.conf.json`, pon la clave pública en `plugins.updater.pubkey`, la dirección de `latest.json` en `plugins.updater.endpoints` y `"createUpdaterArtifacts": true` en `bundle`.
-
-3. En cada versión, sube el número de `version`, define `TAURI_SIGNING_PRIVATE_KEY` con la clave privada, compila y publica el instalador junto a un `latest.json`:
-
-   ```json
-   {
-     "version": "0.2.0",
-     "platforms": {
-       "windows-x86_64": {
-         "url": "https://…/SyncView_0.2.0_x64-setup.exe",
-         "signature": "contenido del archivo .sig"
-       }
-     }
-   }
-   ```
+El instalador más reciente está siempre en `https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe`. Es la dirección para `SYNCVIEW_DOWNLOAD_URL`.
 
 yt-dlp se actualiza por su cuenta, una vez al día, en la carpeta del usuario.
+
+### La primera vez
+
+1. Crea la clave que firma las versiones, con contraseña:
+
+   ```powershell
+   pnpm --dir app tauri signer generate -w $HOME\.tauri\syncview.key
+   ```
+
+   Guarda una copia de `syncview.key` y de la contraseña fuera de este equipo. La clave privada no se sube a ningún sitio, y si se pierde, las apps instaladas no podrán actualizarse.
+
+2. Copia el contenido de `syncview.key.pub`, que es la clave pública, en `pubkey`, dentro de `app/src-tauri/tauri.release.conf.json`.
 
 ## Atajos
 

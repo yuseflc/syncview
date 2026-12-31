@@ -8,7 +8,8 @@
     "build": "vite build",
     "check": "svelte-check --fail-on-warnings",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "release": "node release.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
