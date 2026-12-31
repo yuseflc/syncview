@@ -139,6 +139,6 @@ run('git', ['push', '--quiet', 'origin', `HEAD:refs/tags/v${version}`]);
 run('gh', [
   'release', 'create', `v${version}`, setup, latest,
   '--repo', repository, '--verify-tag', '--title', `${NAME} ${version}`,
-  '--notes', `Descarga ${NAME}-setup.exe y ábrelo. Si ya tienes la app, se actualiza desde ella.`,
+  '--notes', `Download ${NAME}-setup.exe and open it. If you already have the app, it will offer you the update.`,
 ]);
 console.log('\nPublicada. Falta subir el commit del número a staging, como cualquier otro cambio.');

@@ -46,6 +46,7 @@
     "windows": {
       "nsis": {
         "languages": [
+          "English",
           "Spanish"
         ],
         "installMode": "currentUser"
