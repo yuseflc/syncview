@@ -1,7 +1,7 @@
 {
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI1NUVFRjYzODE3MDQ4NzQKUldSMFNIQ0JZKzlldFpuMkRYWDdQUFNQdkZyNURGNWlDbjhSUUNnUTlyR3ppSHJWQTc3YWNzVjQK",
       "endpoints": [
         "https://github.com/yuseflc/syncview/releases/latest/download/latest.json"
       ]
