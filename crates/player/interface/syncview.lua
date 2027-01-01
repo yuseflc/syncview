@@ -113,12 +113,7 @@ local SHAPES = {
     { "M32 5C36 12 55 20 55 37C55 50 45 58 32 58C19 58 9 50 9 37C9 20 28 12 32 5Z", 32, 37 },
     { "M8 16.5C8 13.28 9.72 10.31 12.5 8.7C15.29 7.1 18.72 7.1 21.51 8.71L50.01 25.21C52.79 26.82 54.5 29.79 54.5 33C54.5 36.21 52.79 39.18 50.01 40.79L21.51 57.29C18.72 58.9 15.29 58.9 12.5 57.3C9.72 55.69 8 52.72 8 49.5Z", 26, 32 },
 }
-local LOGO = {
-    echo = "M16.85 15.1C16.85 12.41 18.31 9.93 20.66 8.63C23.02 7.32 25.9 7.4 28.18 8.83L55.18 25.73C57.34 27.08 58.65 29.45 58.65 32C58.65 34.55 57.34 36.92 55.18 38.27L28.18 55.17C25.9 56.6 23.02 56.68 20.66 55.37C18.31 54.07 16.85 51.59 16.85 48.9Z",
-    hole = "M19.85 15.1C19.85 13.5 20.72 12.03 22.12 11.25C23.52 10.48 25.23 10.52 26.58 11.37L53.58 28.27C54.87 29.07 55.65 30.48 55.65 32C55.65 33.52 54.87 34.93 53.58 35.73L26.58 52.63C25.23 53.48 23.52 53.52 22.12 52.75C20.72 51.97 19.85 50.5 19.85 48.9Z",
-    gap = "M2.45 15.1C2.45 11.35 4.48 7.9 7.76 6.09C11.04 4.27 15.04 4.38 18.21 6.37L45.21 23.27C48.22 25.15 50.05 28.45 50.05 32C50.05 35.55 48.22 38.85 45.21 40.73L18.21 57.63C15.04 59.62 11.04 59.73 7.76 57.91C4.48 56.1 2.45 52.65 2.45 48.9Z",
-    body = "M5.35 15.1C5.35 12.41 6.81 9.93 9.16 8.63C11.52 7.32 14.4 7.4 16.68 8.83L43.68 25.73C45.84 27.08 47.15 29.45 47.15 32C47.15 34.55 45.84 36.92 43.68 38.27L16.68 55.17C14.4 56.6 11.52 56.68 9.16 55.37C6.81 54.07 5.35 51.59 5.35 48.9Z",
-}
+local LOGO = "M7.45 7.16C7.45 4.96 8.65 2.92 10.57 1.86C12.51 0.78 14.87 0.85 16.74 2.02L38.88 15.88C40.65 16.99 41.73 18.93 41.73 21.02C41.73 23.11 40.65 25.05 38.88 26.16L16.74 40.02C14.87 41.19 12.51 41.26 10.57 40.18C8.65 39.12 7.45 37.08 7.45 34.88Z"
 
 local overlay = mp.create_osd_overlay("ass-events")
 local ruler = mp.create_osd_overlay("ass-events")
@@ -361,19 +356,21 @@ local function face(name, mood, x, y, size, back)
     opacity = before
 end
 
--- `back` es el color de los ojos. El eco se recorta de verdad, para que se vea lo que hay detrás.
+-- `back` es el color de los ojos. El segundo play es el primero girado media vuelta; mientras se
+-- espera, se desliza a lo largo del corte, para que la separación no cambie.
 local function mascot(x, y, size, back, busy)
     local late = 0
     if busy then
-        late = 9 * (0.5 - 0.5 * math.cos(mp.get_time() * 4.5)) * size / 64
+        late = 0.5 - 0.5 * math.cos(mp.get_time() * 4.5)
         animating = true
     end
-    local cut = outline(LOGO.hole, x + late, y, size) .. " " .. outline(LOGO.gap, x, y, size)
-    shape(LOGO.echo, x + late, y, size, paint(theme.ink) .. "\\iclip(4," .. cut .. ")")
-    shape(LOGO.body, x, y, size, paint(theme.ink))
     local u, open = size / 64, mp.get_time() % 5 > 4.85 and 0.12 or 1
-    for _, ex in ipairs({ 15.1, 27.7 }) do
-        pill(x + ex * u, y + 32 * u, 5.4 * u, 10 * open * u, back)
+    local dx, dy = 7.6 * late * u, -4.8 * late * u
+    shape(LOGO, x, y, size, paint(theme.ink))
+    shape(LOGO, x + size + dx, y + size + dy, -size, paint(theme.ink))
+    for _, ex in ipairs({ 15.44, 25.78 }) do
+        pill(x + ex * u, y + 21.02 * u, 4.43 * u, 8.2 * open * u, back)
+        pill(x + size - ex * u + dx, y + size - 21.02 * u + dy, 4.43 * u, 8.2 * open * u, back)
     end
 end
 
@@ -751,7 +748,7 @@ local function curtain()
         if room.state == "loading" and room.waiting == "" then
             local r = 44 * s
             card(width / 2 - r, height / 2 - r, 2 * r, 2 * r, r)
-            mascot(width / 2 - 24 * s, height / 2 - 26 * s, 52 * s, theme.card, true)
+            mascot(width / 2 - 26 * s, height / 2 - 26 * s, 52 * s, theme.card, true)
         end
         return
     end

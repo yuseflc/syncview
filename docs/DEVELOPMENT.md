@@ -106,11 +106,11 @@ The panels are made of glass: they blur what’s behind them. In the player that
 | Faces | `app/src/faces.ts` and, for the player, `crates/player/interface/syncview.lua` |
 | Controls, notices and chat over the video | `crates/player/interface/syncview.lua` |
 | Glass of the panels over the video | `crates/player/interface/glass.glsl` |
-| Logo | `app/icon.svg`; `app/icon-small.svg` is the version for 16 to 40 px |
+| Logo | `app/icon.svg` |
 
 Every text exists in English and Spanish. If one is missing in the app, `pnpm --dir app check` fails; if it’s missing in the player, `cargo test` does.
 
-The icons in `app/src-tauri/icons` come from the two SVGs through `pnpm tauri icon`. `icon.ico` uses the small one up to 40 px and the normal one from 48.
+The icons in `app/src-tauri/icons` all come from `app/icon.svg` through `pnpm tauri icon`. `icon.ico` holds 16, 20, 24, 32, 40, 48, 64 and 256 px.
 
 ## Code
 
