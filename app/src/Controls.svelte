@@ -1,6 +1,5 @@
 <script lang="ts">
   import { act } from './api';
-  import Icon from './Icon.svelte';
   import { t } from './language.svelte';
   import { formatTime } from './texts';
   import type { Room, View } from './types';
@@ -147,7 +146,6 @@
       aria-pressed={you?.ready ?? false}
       onclick={() => act({ type: 'set_ready', ready: !you?.ready })}
     >
-      {#if you?.ready}<Icon name="check" size={16} />{/if}
       {texts.ready}
     </button>
   </div>

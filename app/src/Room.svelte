@@ -39,11 +39,8 @@
   <header data-tauri-drag-region="deep">
     <Logo size={30} busy={offline || waiting !== null} />
     <strong class="selectable" data-tauri-drag-region="false" title={texts.code}>{room.code}</strong>
-    <button class={['copy glass', { copied }]} onclick={copy}>
-      <span class="swap" aria-hidden="true">
-        <Icon name="copy" size={16} />
-        <Icon name="check" size={16} />
-      </span>
+    <button class="glass" onclick={copy}>
+      <Icon name="copy" size={16} />
       {copied ? texts.copied : texts.copy}
     </button>
     <span class="space"></span>
@@ -101,24 +98,6 @@
 
   .space {
     flex: 1;
-  }
-
-  /* El icono de copiar encoge y deja paso al de hecho. */
-  .swap {
-    display: grid;
-  }
-
-  .swap > :global(svg) {
-    grid-area: 1 / 1;
-    transition:
-      scale 0.25s cubic-bezier(0.3, 1.4, 0.4, 1),
-      opacity 0.15s;
-  }
-
-  .copy:not(.copied) .swap > :global(:last-child),
-  .copy.copied .swap > :global(:first-child) {
-    scale: 0.3;
-    opacity: 0;
   }
 
   main {

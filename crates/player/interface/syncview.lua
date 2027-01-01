@@ -18,7 +18,7 @@ local REGULAR, BOLD, ICONS = "Figtree Medium", "Figtree Bold", "lucide"
 local ICON = {
     volume = "\u{e1ab}", quiet = "\u{e1aa}", muted = "\u{e1ac}", captions = "\u{e3a4}",
     audio = "\u{e55a}", maximize = "\u{e112}", minimize = "\u{e11a}", close = "\u{e1b2}",
-    minus = "\u{e11c}", square = "\u{e167}", copy = "\u{e09e}", check = "\u{e06c}",
+    minus = "\u{e11c}", square = "\u{e167}", copy = "\u{e09e}",
     back = "\u{e148}", forward = "\u{e149}",
 }
 
@@ -644,17 +644,19 @@ local function dock()
             local item = menu.rows[i + menu_offset]
             local top = my + 8 * s + (i - 1) * 36 * s
             local property = menu.property
-            if zone("item" .. i, mx + 8 * s, top, mw - 16 * s, 36 * s, {
+            local hovered = zone("item" .. i, mx + 8 * s, top, mw - 16 * s, 36 * s, {
                 click = function()
                     mp.set_property(property, tostring(item.value))
                     menu = nil
                 end,
-            }) then
-                box(mx + 8 * s, top, mw - 16 * s, 36 * s, 16 * s, paint(theme.ink, WASH))
+            })
+            -- El elegido, con tinta entera, como en los menús de la app.
+            if item.chosen or hovered then
+                box(mx + 8 * s, top, mw - 16 * s, 36 * s, 16 * s, paint(theme.ink, not item.chosen and WASH or nil))
             end
-            write(mx + 22 * s, top + 18 * s, 4, 15, item.chosen and BOLD or REGULAR, theme.ink,
-                fit(item.text, 15, item.chosen and BOLD or REGULAR, mw - 72 * s))
-            if item.chosen then glyph(mx + mw - 28 * s, top + 18 * s, 16, "check", theme.ink) end
+            local font = item.chosen and BOLD or REGULAR
+            write(mx + 22 * s, top + 18 * s, 4, 15, font, item.chosen and theme.paper or theme.ink,
+                fit(item.text, 15, font, mw - 44 * s))
         end
     end
 end
