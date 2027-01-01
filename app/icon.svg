@@ -1,13 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-      <rect width="64" height="64" fill="#fff"/>
-      <path d="M15.44 19.13v3.77M25.78 19.13v3.77" stroke="#000" stroke-width="4.43" stroke-linecap="round"/>
-    </mask>
+    <path id="play" d="M7.45 7.16C7.45 4.96 8.65 2.92 10.57 1.86C12.51 0.78 14.87 0.85 16.74 2.02L38.88 15.88C40.65 16.99 41.73 18.93 41.73 21.02C41.73 23.11 40.65 25.05 38.88 26.16L16.74 40.02C14.87 41.19 12.51 41.26 10.57 40.18C8.65 39.12 7.45 37.08 7.45 34.88Z"/>
+    <path id="eyes" d="M15.44 19.13v3.77M25.78 19.13v3.77" stroke="#000" stroke-width="4.43" stroke-linecap="round"/>
   </defs>
-  <rect width="1024" height="1024" rx="232"/>
-  <g transform="translate(76.8 76.8) scale(13.6)" fill="#fff">
-    <path mask="url(#face)" d="M7.45 7.16C7.45 4.96 8.65 2.92 10.57 1.86C12.51 0.78 14.87 0.85 16.74 2.02L38.88 15.88C40.65 16.99 41.73 18.93 41.73 21.02C41.73 23.11 40.65 25.05 38.88 26.16L16.74 40.02C14.87 41.19 12.51 41.26 10.57 40.18C8.65 39.12 7.45 37.08 7.45 34.88Z"/>
-    <path mask="url(#face)" transform="rotate(180 32 32)" d="M7.45 7.16C7.45 4.96 8.65 2.92 10.57 1.86C12.51 0.78 14.87 0.85 16.74 2.02L38.88 15.88C40.65 16.99 41.73 18.93 41.73 21.02C41.73 23.11 40.65 25.05 38.88 26.16L16.74 40.02C14.87 41.19 12.51 41.26 10.57 40.18C8.65 39.12 7.45 37.08 7.45 34.88Z"/>
+  <!-- Sin fondo: el contorno negro es lo que se ve sobre un escritorio claro. -->
+  <g transform="translate(38.4 38.4) scale(14.8)" fill="#fff">
+    <g stroke="#000" stroke-width="6" stroke-linejoin="round">
+      <use href="#play"/>
+      <use href="#play" transform="rotate(180 32 32)"/>
+    </g>
+    <use href="#play"/>
+    <use href="#eyes"/>
+    <g transform="rotate(180 32 32)">
+      <use href="#play"/>
+      <use href="#eyes"/>
+    </g>
   </g>
 </svg>
