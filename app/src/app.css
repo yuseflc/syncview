@@ -9,7 +9,6 @@
   --soft: light-dark(rgb(0 0 0 / 0.66), rgb(255 255 255 / 0.68));
   --wash: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1));
   --line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
-  --screen: light-dark(rgb(42 42 42 / 0.9), rgb(66 66 66 / 0.62));
 
   /* El fondo y el cristal de los paneles. */
   --page: light-dark(#ededed, #161616);
@@ -257,24 +256,6 @@ button.link:hover:not(:disabled) {
     0 10px 30px var(--shade);
 }
 
-/* La pantalla: cristal ahumado en los dos modos, como la ventana del vídeo. Por dentro siempre es de
-   noche. */
-.screen {
-  border-radius: 28px;
-  background: var(--screen);
-  backdrop-filter: var(--blur);
-  box-shadow:
-    inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.14), transparent),
-    inset 0 1.5rem 1.5rem -1.5rem var(--lit),
-    0 1px 4px var(--contact),
-    0 14px 40px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.42));
-}
-
-.screen > * {
-  color-scheme: dark;
-  color: var(--ink);
-}
-
 /* Al escribir, la casilla destaca un poco más del panel y le sale un halo. */
 .field:focus-within {
   outline: 5px solid var(--halo);
@@ -335,7 +316,6 @@ dialog::backdrop {
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass: light-dark(#fff, #262626);
-    --screen: light-dark(#000, #303030);
     --blur: none;
   }
 }

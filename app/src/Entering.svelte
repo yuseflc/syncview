@@ -28,7 +28,7 @@
   </header>
 
   <main>
-    <div class="screen">
+    <div class="screen glass">
       <div class="message">
         <div role="status">
           <h1>{waking ? texts.waking : texts.connecting}</h1>
@@ -93,6 +93,7 @@
   }
 
   .screen {
+    border-radius: 28px;
     display: grid;
     gap: 1.25rem;
     flex: none;

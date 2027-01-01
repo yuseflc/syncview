@@ -54,7 +54,7 @@
   </header>
 
   <main>
-    <div class="screen">
+    <div class="screen glass">
       <p class={['notice', { shown: offline || waiting }]} role="status">
         {#if offline}
           {texts.offline}
@@ -146,6 +146,7 @@
     gap: 1.25rem;
     flex: none;
     padding: 1.5rem;
+    border-radius: 28px;
   }
 
   .notice {
@@ -158,7 +159,7 @@
     border-radius: 999px;
     background: var(--ink);
     box-shadow: 0 0 0 2px var(--paper);
-    color: #000;
+    color: var(--paper);
     font-size: 0.875rem;
     font-weight: 600;
     text-overflow: ellipsis;
