@@ -84,6 +84,11 @@
     editing = true;
   }
 
+  function focusAtEnd(input: HTMLInputElement) {
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
   async function save(event: SubmitEvent) {
     event.preventDefault();
     try {
@@ -172,23 +177,27 @@
   </main>
 
   <footer>
+    <span class="muted">{texts.server}</span>
     {#if editing}
-      <form class="field server glass" onsubmit={save}>
+      <form class="server" onsubmit={save}>
         <input
           bind:value={draft}
           aria-label={texts.serverAddress}
           autocomplete="off"
           spellcheck="false"
-          {@attach (input) => input.focus()}
+          onkeydown={(event) => event.key === 'Escape' && (editing = false)}
+          {@attach focusAtEnd}
         />
-        <button class="primary">{texts.save}</button>
-        <button type="button" onclick={() => (editing = false)}>{t().cancel}</button>
+        <button class="link">{texts.save}</button>
+        <button class="link" type="button" onclick={() => (editing = false)}>{t().cancel}</button>
       </form>
-      {#if serverFailure}<p class="problem">{describeFailure(serverFailure)}</p>{/if}
     {:else}
-      <span class="muted">{texts.server(server)}</span>
+      <span class="address muted">{server}</span>
       <button class="link" onclick={edit} disabled={entering}>{texts.change}</button>
-      <button class="link log" onclick={openLog}>{texts.log}</button>
+    {/if}
+    <button class="link log" onclick={openLog}>{texts.log}</button>
+    {#if editing && serverFailure}
+      <p class="problem" role="alert">{describeFailure(serverFailure)}</p>
     {/if}
   </footer>
 </div>
@@ -328,7 +337,32 @@
     margin-left: auto;
   }
 
+  /* Se escribe en el mismo sitio en el que se lee. */
+  .address,
   .server {
-    width: min(30rem, 100%);
+    margin-left: -0.5rem;
+  }
+
+  .server {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .server input {
+    field-sizing: content;
+    min-width: 8rem;
+    max-width: 24rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: 0 2px var(--ink);
+    user-select: text;
+  }
+
+  footer .problem {
+    flex-basis: 100%;
   }
 </style>

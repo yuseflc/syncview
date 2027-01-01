@@ -26,7 +26,7 @@ export const en = {
       `Downloading version ${version}. The app will close and open again…`,
     newVersion: (version: string) => `Version ${version} is available.`,
     update: 'Update',
-    server: (address: string) => `Server: ${address}`,
+    server: 'Server:',
     serverAddress: 'Server address',
     change: 'Change',
     save: 'Save',

@@ -23,7 +23,7 @@ export const es: Dictionary = {
       `Descargando la versión ${version}. La app se cerrará y volverá a abrirse…`,
     newVersion: (version) => `Hay una versión nueva, la ${version}.`,
     update: 'Actualizar',
-    server: (address) => `Servidor: ${address}`,
+    server: 'Servidor:',
     serverAddress: 'Dirección del servidor',
     change: 'Cambiar',
     save: 'Guardar',
