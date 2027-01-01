@@ -17,6 +17,9 @@
 
 </div>
 
+> [!WARNING]
+> **SyncView está en beta.** Está recién hecha, así que puede dar errores y cambiar de una versión a otra. Si algo falla, [cuéntanoslo](#informar-de-un-problema): ayuda mucho.
+
 Creas una sala, pasas el enlace y ponéis un vídeo. Si alguien pausa o salta, pasa en todos los equipos. Si a alguien se le queda cargando, la sala puede esperarle.
 
 - **Sin cuentas.** Solo un nombre, que se queda en tu equipo.
@@ -37,7 +40,16 @@ El instalador aún no está firmado, así que Windows puede avisar de que no con
 
 Si hace rato que nadie usa el servidor, la primera conexión puede tardar alrededor de un minuto en despertarlo.
 
-¿Algo no va bien? [Cuéntalo aquí](https://github.com/yuseflc/syncview/issues).
+## Informar de un problema
+
+Mira en la [lista de problemas](https://github.com/yuseflc/syncview/issues) por si alguien ya lo ha contado. Si no está, [abre uno nuevo](https://github.com/yuseflc/syncview/issues/new) con:
+
+- Qué estabas haciendo, qué esperabas y qué ha pasado.
+- Tu versión de SyncView, que está en la Configuración de Windows, en «Aplicaciones», y si tienes Windows 10 u 11.
+- El enlace del vídeo, si solo pasa con ese.
+- Lo que dice el registro de errores. «Registro de errores», abajo en la pantalla de inicio, abre su carpeta.
+
+Hace falta una cuenta de GitHub, y cualquiera puede leer lo que escribas. Antes de pegar el registro, quita lo que no quieras compartir, como nombres, enlaces o carpetas. También puedes proponer ideas.
 
 ## Atajos
 

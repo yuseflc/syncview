@@ -17,6 +17,9 @@
 
 </div>
 
+> [!WARNING]
+> **SyncView is in beta.** It’s brand new, so expect errors and things that change from one version to the next. If something goes wrong, [tell us about it](#reporting-a-problem): it helps a lot.
+
 Create a room, share the link and put on a video. When someone pauses or skips, it happens on every computer. When someone’s video is loading, the room can wait for them.
 
 - **No accounts.** Just a name, which stays on your computer.
@@ -37,7 +40,16 @@ The installer isn’t signed yet, so Windows may warn you that it doesn’t reco
 
 If nobody has used the server for a while, the first connection can take about a minute to wake it up.
 
-Something not working? [Tell us here](https://github.com/yuseflc/syncview/issues).
+## Reporting a problem
+
+Look through the [list of issues](https://github.com/yuseflc/syncview/issues) in case someone has already reported it. If not, [open a new one](https://github.com/yuseflc/syncview/issues/new) with:
+
+- What you were doing, what you expected and what happened instead.
+- Your version of SyncView, which is in Windows Settings, under “Apps”, and whether you have Windows 10 or 11.
+- The link of the video, if it only happens with that one.
+- What the error log says. “Error log”, at the bottom of the home screen, opens its folder.
+
+You need a GitHub account, and anyone can read what you write. Before pasting the log, remove anything you don’t want to share, such as names, links or folders. Ideas are welcome there too.
 
 ## Shortcuts
 
