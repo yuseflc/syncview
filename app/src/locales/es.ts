@@ -5,6 +5,7 @@ const gone = 'alguien que ya no está';
 export const es: Dictionary = {
   language: 'Idioma',
   theme: { toLight: 'Cambiar al modo claro', toDark: 'Cambiar al modo oscuro' },
+  window: { minimize: 'Minimizar', maximize: 'Maximizar', restore: 'Restaurar', close: 'Cerrar' },
   cancel: 'Cancelar',
   someoneGone: gone,
 

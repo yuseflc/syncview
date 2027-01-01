@@ -7,6 +7,7 @@ const computer = (owner: string | null) =>
 export const en = {
   language: 'Language',
   theme: { toLight: 'Switch to light mode', toDark: 'Switch to dark mode' },
+  window: { minimize: 'Minimize', maximize: 'Maximize', restore: 'Restore', close: 'Close' },
   cancel: 'Cancel',
   /** Alguien cuyo nombre ya no se conoce. */
   someoneGone: 'someone who has left',

@@ -8,6 +8,7 @@
   import { describeFailure } from './texts';
   import ThemeSwitch from './ThemeSwitch.svelte';
   import type { Theme } from './types';
+  import WindowButtons from './WindowButtons.svelte';
 
   interface Props {
     name: string;
@@ -103,11 +104,12 @@
 <svelte:window onpointermove={follow} />
 
 <div class="home">
-  <header>
+  <header data-tauri-drag-region="deep">
     <Logo size={34} busy={entering} />
     <h1>SyncView</h1>
     <LanguageSwitch />
     <ThemeSwitch bind:theme />
+    <WindowButtons />
   </header>
 
   <main>
@@ -215,6 +217,9 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
+    /* Llega hasta los bordes, para poder arrastrar la ventana desde ellos. */
+    margin: -1.25rem -1.75rem 0;
+    padding: 1.25rem 1.75rem 0;
   }
 
   header h1 {

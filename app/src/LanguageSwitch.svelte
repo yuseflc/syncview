@@ -60,6 +60,7 @@
   {id}
   class="menu glass"
   popover="auto"
+  data-tauri-drag-region="false"
   role="menu"
   tabindex="-1"
   aria-label={t().language}

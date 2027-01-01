@@ -1,12 +1,8 @@
 //! Modo claro u oscuro de la ventana y del reproductor.
 
-use std::ffi::c_void;
-
 use serde::{Deserialize, Serialize};
 use tauri::window::Color;
 use tauri::{AppHandle, Manager, Theme, WebviewWindow};
-use windows_sys::Win32::Foundation::HWND;
-use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DwmSetWindowAttribute};
 
 use crate::room::CurrentRoom;
 
@@ -58,7 +54,7 @@ pub fn apply(window: &WebviewWindow, choice: ThemeChoice) {
     }
 }
 
-/// Pone los colores que Windows no cambia solo, y avisa al reproductor.
+/// Pone el color que Windows no cambia solo, y avisa al reproductor.
 pub fn repaint(app: &AppHandle, theme: Theme) {
     if let Some(window) = app.get_webview_window("main") {
         let level = if theme == Theme::Dark {
@@ -67,9 +63,6 @@ pub fn repaint(app: &AppHandle, theme: Theme) {
             LIGHT_PAGE
         };
         let _ = window.set_background_color(Some(Color(level, level, level, u8::MAX)));
-        if let Ok(handle) = window.hwnd() {
-            paint_caption(handle.0, level);
-        }
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -84,20 +77,5 @@ pub fn for_player(theme: Theme) -> player::Theme {
     match theme {
         Theme::Dark => player::Theme::Dark,
         _ => player::Theme::Light,
-    }
-}
-
-/// Iguala la barra de título al fondo. Windows 10 no lo admite y deja la suya.
-fn paint_caption(window: HWND, level: u8) {
-    let color = u32::from_le_bytes([level, level, level, 0]);
-    // SAFETY: `color` es un COLORREF válido durante la llamada, y se pasa su tamaño. Si la
-    // ventana ya no existe, la función solo devuelve un error.
-    unsafe {
-        DwmSetWindowAttribute(
-            window,
-            DWMWA_CAPTION_COLOR as u32,
-            (&raw const color).cast::<c_void>(),
-            size_of::<u32>() as u32,
-        );
     }
 }

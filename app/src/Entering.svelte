@@ -4,6 +4,7 @@
   import Logo from './Logo.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
   import type { Theme } from './types';
+  import WindowButtons from './WindowButtons.svelte';
 
   interface Props {
     theme: Theme;
@@ -19,12 +20,13 @@
 
 <!-- La sala antes de que llegue, con las mismas medidas que en Room.svelte. -->
 <div class="room">
-  <header>
+  <header data-tauri-drag-region="deep">
     <Logo size={30} busy />
     <span class="bone" style:width="8rem" style:height="1.125rem"></span>
     <span class="space"></span>
     <LanguageSwitch />
     <ThemeSwitch bind:theme />
+    <WindowButtons />
   </header>
 
   <main>

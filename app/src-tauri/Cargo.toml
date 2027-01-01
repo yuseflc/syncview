@@ -22,10 +22,6 @@ tauri-plugin-updater = "2.14.1"
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-windows-sys = { workspace = true, features = [
-    "Win32_Foundation",
-    "Win32_Graphics_Dwm",
-] }
 
 [lints]
 workspace = true

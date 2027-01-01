@@ -5,7 +5,7 @@
 // Salen en inglés; con ?es delante de la almohadilla, en español: `/?es#reproduciendo`.
 
 import { emit } from '@tauri-apps/api/event';
-import { mockIPC } from '@tauri-apps/api/mocks';
+import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 
 import type { Action, ChatLine, Language, Member, Room, StartState, Theme, View } from './types';
 
@@ -188,9 +188,11 @@ export function usePreview() {
     }
     if (command === 'set_server') return (payload as { server: string }).server;
     if (command === 'find_update') return null;
+    if (command === 'plugin:window|is_maximized') return false;
     if (command === 'read_invitation') return { code: 'K7M2P-9XQ4T', other_server: sample.otherServer };
     if (!command.startsWith('plugin:')) console.info(command, payload);
     return undefined;
   };
+  mockWindows('main');
   mockIPC(answer, { shouldMockEvents: true });
 }

@@ -11,6 +11,7 @@
   import ThemeSwitch from './ThemeSwitch.svelte';
   import type { ChatLine, Room, Theme, View } from './types';
   import Video from './Video.svelte';
+  import WindowButtons from './WindowButtons.svelte';
 
   interface Props {
     view: View;
@@ -35,9 +36,9 @@
 </script>
 
 <div class="room">
-  <header>
+  <header data-tauri-drag-region="deep">
     <Logo size={30} busy={offline || waiting !== null} />
-    <strong class="selectable" title={texts.code}>{room.code}</strong>
+    <strong class="selectable" data-tauri-drag-region="false" title={texts.code}>{room.code}</strong>
     <button class={['copy glass', { copied }]} onclick={copy}>
       <span class="swap" aria-hidden="true">
         <Icon name="copy" size={16} />
@@ -51,6 +52,7 @@
     <button class="glass" onclick={onleave}>
       <Icon name="log-out" size={16} /> {texts.leave}
     </button>
+    <WindowButtons />
   </header>
 
   <main>
