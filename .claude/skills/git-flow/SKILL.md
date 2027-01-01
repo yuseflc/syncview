@@ -34,7 +34,7 @@ lleva a cabo un asistente. Si no coinciden, manda CONTRIBUTING.md.
 ## 3. Subir
 
 1. Fetch y rebase como en el paso 1, sin nada pendiente de commit.
-2. Pasa las comprobaciones de la sección «Code» del README. Si una falla, para y enséñala.
+2. Pasa las comprobaciones de la sección «Code» de docs/DEVELOPMENT.md. Si una falla, para y enséñala.
 3. Sube la rama `dev-<usuario>`, con `--force-with-lease` si el rebase ha reescrito commits subidos.
 4. **Pregunta antes de esto:** `git push origin dev-<usuario>:staging`.
 5. Vuelve a hacer fetch y enseña `git log --oneline -5 origin/staging`.

@@ -78,7 +78,7 @@ const { pubkey, endpoints } = JSON.parse(readFileSync(join(app, releaseConfig), 
 const [, site, repository] =
   /^(https?:\/\/[^/]+\/([^/]+\/[^/]+)\/releases)\/latest\/download\/latest\.json$/.exec(endpoints[0]) ?? [];
 if (!repository) fail(`No entiendo la dirección de ${releaseConfig}.`);
-if (!pubkey) fail(`Falta la clave pública en ${releaseConfig}. Los pasos están en el README.`);
+if (!pubkey) fail(`Falta la clave pública en ${releaseConfig}. Los pasos están en docs/DEVELOPMENT.md.`);
 if (!existsSync(KEY)) fail(`No encuentro la clave privada en ${KEY}.`);
 
 const pending = read('git', ['status', '--porcelain'])

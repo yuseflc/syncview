@@ -6,7 +6,7 @@ When you clone the repository, turn on the hooks that check these rules. Git doe
 git config core.hooksPath .githooks
 ```
 
-Don’t skip them with `--no-verify`. How to build and try the app is in the [README](README.md).
+Don’t skip them with `--no-verify`. How to build and try the app is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Branches
 
@@ -73,7 +73,7 @@ If a change stops working with earlier versions, put a `!` before the colon, as 
    git rebase origin/staging
    ```
 
-2. Run the checks in the “Code” section of the README. All of them have to pass.
+2. Run the checks in the “Code” section of [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#code). All of them have to pass.
 
 3. Push your branch and move `staging` forward:
 
