@@ -110,7 +110,7 @@ pnpm --dir app release 0.2.0
 
 Cambia el número, compila la app con el servidor de verdad, pide la contraseña de la clave para firmarla y pregunta antes de publicarla en las [versiones de este repositorio](https://github.com/yuseflc/syncview/releases). Las apps instaladas la ofrecen la próxima vez que se abren.
 
-El repositorio tiene que ser público: si no, las apps no pueden descargar nada y el guion se niega a publicar. Tampoco puede haber cambios sin commit. Al publicar se crea el commit `[Release]` con el número y se sube su etiqueta; el commit hay que llevarlo a `staging` como cualquier otro. Si algo falla, se puede repetir con el mismo número.
+El repositorio tiene que ser público: si no, las apps no pueden descargar nada y el guion se niega a publicar. Tampoco puede haber cambios sin commit. Al publicar se crea el commit `chore(release)` con el número y se sube su etiqueta; el commit hay que llevarlo a `staging` como cualquier otro. Si algo falla, se puede repetir con el mismo número.
 
 El instalador más reciente está siempre en `https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe`. Es la dirección para `SYNCVIEW_DOWNLOAD_URL`.
 

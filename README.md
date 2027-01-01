@@ -110,7 +110,7 @@ pnpm --dir app release 0.2.0
 
 It changes the version number, builds the app with the real server, asks for the password of the signing key and checks with you before publishing it to [this repository’s releases](https://github.com/yuseflc/syncview/releases). Installed apps offer it the next time they’re opened.
 
-The repository has to be public: otherwise the apps can’t download anything, and the script refuses to publish. There can’t be uncommitted changes either. Publishing creates the `[Release]` commit with the version number and pushes its tag; the commit still has to reach `staging` like any other. If something fails, you can run it again with the same number.
+The repository has to be public: otherwise the apps can’t download anything, and the script refuses to publish. There can’t be uncommitted changes either. Publishing creates the `chore(release)` commit with the version number and pushes its tag; the commit still has to reach `staging` like any other. If something fails, you can run it again with the same number.
 
 The latest installer is always at `https://github.com/yuseflc/syncview/releases/latest/download/SyncView-setup.exe`. That’s the address for `SYNCVIEW_DOWNLOAD_URL`.
 
@@ -187,7 +187,7 @@ pnpm --dir app check; pnpm --dir app test
 
 `cargo run --release -p client --example measure -- --help` measures the sync with two real copies of mpv.
 
-Code comments and commit messages are in Spanish.
+Code comments are in Spanish and commit messages are in English.
 
 ## Privacy
 

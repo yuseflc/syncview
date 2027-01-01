@@ -33,6 +33,9 @@ while read -r _ new ref old; do
     [ -z "$(git rev-list --merges "$range")" ] ||
         fail "hay commits de merge. Ejecuta: git rebase $remote/staging"
 
+    # Lo que llega a main ya se revisó al subirlo a staging, quizá con un formato anterior.
+    [ "$branch" = main ] && continue
+
     file=$(mktemp) || exit 1
     trap 'rm -f "$file"' EXIT
     for commit in $(git rev-list --reverse "$range"); do

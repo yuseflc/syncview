@@ -131,7 +131,7 @@ terminal.close();
 if (!/^s[ií]?$/i.test(answer.trim())) fail(`No se ha publicado. El instalador está en ${folder}`);
 
 if (read('git', ['status', '--porcelain', '--', ...numbered])) {
-  run('git', ['commit', '--quiet', '-m', `[Release] ${NAME} ${version}`, '--', ...numbered]);
+  run('git', ['commit', '--quiet', '-m', `chore(release): ${version}`, '--', ...numbered]);
 }
 // La etiqueta apunta al código exacto que se ha compilado.
 run('git', ['push', '--quiet', 'origin', `HEAD:refs/tags/v${version}`]);

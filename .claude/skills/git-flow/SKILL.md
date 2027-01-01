@@ -1,6 +1,6 @@
 ---
 name: git-flow
-description: Flujo de git de SyncView. Úsala para todo lo que toque git aquí - antes de empezar un cambio y para hacer commits, rebase, subir o publicar. Cubre el formato [Tipo] de los commits, las ramas dev-<usuario>, el historial lineal con rebase y la ausencia de atribución de IA.
+description: Flujo de git de SyncView. Úsala para todo lo que toque git aquí - antes de empezar un cambio y para hacer commits, rebase, subir o publicar. Cubre el formato de los commits (Conventional Commits, en inglés), las ramas dev-<usuario>, el historial lineal con rebase y la ausencia de atribución de IA.
 ---
 
 # Flujo de git de SyncView
@@ -24,7 +24,8 @@ lleva a cabo un asistente. Si no coinciden, manda CONTRIBUTING.md.
 ## 2. Commit
 
 1. Lee el diff entero, incluidos los archivos sin seguimiento. Busca claves y datos personales.
-2. Divídelo en cambios lógicos, con los tipos de CONTRIBUTING.md.
+2. Divídelo en cambios lógicos, con los tipos y áreas de CONTRIBUTING.md. Los mensajes van en
+   inglés: `type(scope): subject`.
 3. Enseña la lista, con cada mensaje y sus archivos, y **espera un sí**.
 4. Añade los archivos por su nombre, nunca con `git add -A`. Mira `git diff --cached --stat` antes de
    cada commit.

@@ -21,33 +21,48 @@ Don’t skip them with `--no-verify`. How to build and try the app is in the [RE
 ## Commits
 
 ```text
-[Tipo] Asunto en infinitivo
+type(scope): subject in the imperative
 
-Por qué hacía falta, si el asunto no lo deja claro.
+Why it was needed, if the subject doesn’t make it clear.
 ```
 
-- In Spanish, like the comments in the code. The subject is an infinitive (“Añadir…”, “Quitar…”), starts with a capital letter, has no final period and takes up 72 characters at most, type included. The body, if there is one, says why the change was needed.
+They follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). For example: `fix(player): keep the buttons visible in small windows`.
+
+- In English, so that anyone can read them. Commits from before January 2027 are in Spanish, with another format, and stay that way.
+- The subject is in the imperative (“add…”, “remove…”), starts with a lowercase letter and has no final period. The whole first line takes up 72 characters at most. The body, if there is one, says why the change was needed.
 - A commit is a single logical change. If the subject needs an “and”, it may be two.
 - No AI attribution: no `Co-Authored-By` from an assistant and no “Generated with…”. Whoever makes the commit answers for the code.
 
 | Type | For |
 | --- | --- |
-| `[Feature]` | Something new that people can do |
-| `[Fix]` | A bug |
-| `[HotFix]` | A serious bug in the released version that can’t wait |
-| `[Backend]` | What works behind the scenes: server, sync, network, file transfers |
-| `[Design]` | How it looks: interface, player, icons, text |
-| `[Refactor]` | Code that changes without changing what it does |
-| `[Perf]` | Less memory, processor or traffic |
-| `[Docs]` | Documentation |
-| `[Test]` | Tests |
-| `[Build]` | Dependencies, building, installer and `Dockerfile` |
-| `[CI]` | Automatic checks on GitHub |
-| `[Chore]` | Upkeep that doesn’t fit any other type |
-| `[Revert]` | Undoing a commit. The body says which one and why |
-| `[Release]` | A new version number |
+| `feat` | Something new that people can do or see |
+| `fix` | A bug, also in how something looks |
+| `perf` | Less memory, processor or traffic |
+| `refactor` | Code that changes without changing what it does |
+| `style` | Code formatting only. A change in how the app looks is a `feat` or a `fix` |
+| `docs` | Documentation |
+| `test` | Tests |
+| `build` | Dependencies, building, installer and `Dockerfile` |
+| `ci` | Automatic checks on GitHub |
+| `chore` | Upkeep that doesn’t fit any other type |
+| `revert` | Undoing a commit. The body says which one and why |
 
-If two fit, go by what the commit does and not where it does it: a bug in the server is a `[Fix]`.
+If two fit, go by what the commit does and not where it does it: a bug in the server is a `fix(server)`.
+
+The scope is optional. Leave it out if the change doesn’t belong to a single one:
+
+| Scope | For |
+| --- | --- |
+| `app` | The app’s window and interface: `app` |
+| `player` | `crates/player` |
+| `server` | `crates/server`, with the invitation page |
+| `client` | `crates/client` |
+| `sync` | `crates/sync-core` |
+| `transfer` | `crates/transfer` |
+| `protocol` | `crates/protocol` |
+| `release` | A new version number: `chore(release): 0.2.0`. The release script writes it |
+
+If a change stops working with earlier versions, put a `!` before the colon, as in `feat(protocol)!: change the join message`, and explain it at the end of the body in a line that starts with `BREAKING CHANGE: `.
 
 ## Pushing a change
 
