@@ -19,3 +19,36 @@ export async function choose(theme: Theme) {
   paint(kept);
   return kept;
 }
+
+/**
+ * Hace `update` y lo descubre con un círculo que crece desde `origin`. Devuelve, cuando el cambio
+ * ya está hecho, una función para esperar al final de la animación. `update` tiene que dejar la
+ * página cambiada al volver.
+ */
+export async function reveal(origin: Element, update: () => void) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    update();
+    return () => Promise.resolve();
+  }
+  const box = origin.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  // En porcentajes: con la pantalla de Windows al 150 %, Chrome coloca mal los píxeles. Los del radio
+  // son sobre la diagonal partida por la raíz de dos.
+  const center = `${(x / innerWidth) * 100}% ${(y / innerHeight) * 100}%`;
+  const reach = (radius / (Math.hypot(innerWidth, innerHeight) / Math.SQRT2)) * 100;
+
+  const transition = document.startViewTransition(update);
+  // Falla si la ventana está oculta o cambia de tamaño: el modo cambia igual, sin animación.
+  transition.ready
+    .then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0% at ${center})`, `circle(${reach}% at ${center})`] },
+        { duration: 400, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+      ),
+    )
+    .catch(() => {});
+  await transition.updateCallbackDone;
+  return () => transition.finished;
+}

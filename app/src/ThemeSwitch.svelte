@@ -1,9 +1,10 @@
 <script lang="ts">
   import { MorphIcon } from 'morphicons/svelte';
+  import { flushSync } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
 
   import { t } from './language.svelte';
-  import { choose } from './theme';
+  import { choose, paint, reveal } from './theme';
   import type { Theme } from './types';
 
   let { theme = $bindable() }: { theme: Theme } = $props();
@@ -20,13 +21,19 @@
 
   let changing = false;
 
-  async function change() {
+  async function change(event: MouseEvent & { currentTarget: Element }) {
     // De uno en uno: para saber el modo de Windows hay que soltar el que está puesto.
     if (changing) return;
     changing = true;
-    theme = dark ? 'light' : 'dark';
+    const next = dark ? 'light' : 'dark';
     try {
-      theme = await choose(theme);
+      const finished = await reveal(event.currentTarget, () => {
+        theme = next;
+        paint(next);
+        flushSync();
+      });
+      theme = await choose(next);
+      await finished();
     } finally {
       changing = false;
     }

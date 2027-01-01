@@ -141,4 +141,4 @@ Code comments are in Spanish and commit messages are in English.
 
 ## Credits
 
-Several pieces of the interface start from ideas in components published on 21st.dev, written again in Svelte and Lua: the player controls (limeplay and Mohammad Shehadeh), the chat with faces (alain00), the segmented control (Mohammad Shehadeh), the switch (sona-ui and ReUI), the copy button (Chánh Đại), the waiting text (ibelick) and the shimmer while something loads (Wensity).
+Several pieces of the interface start from ideas in components published on 21st.dev, written again in Svelte and Lua: the player controls (limeplay and Mohammad Shehadeh), the chat with faces (alain00), the segmented control (Mohammad Shehadeh), the switch (sona-ui and ReUI), the copy button (Chánh Đại), the waiting text (ibelick) and the shimmer while something loads (Wensity). The circle that reveals the new mode comes from Magic UI’s Animated Theme Toggler.

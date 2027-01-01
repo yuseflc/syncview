@@ -320,6 +320,13 @@ dialog::backdrop {
   }
 }
 
+/* Al cambiar de modo, el nuevo se descubre sobre el anterior: theme.ts anima el recorte. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
