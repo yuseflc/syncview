@@ -77,7 +77,6 @@
       onclick={() => pick(value)}
     >
       {name}
-      {#if value === language()}<Icon name="check" size={16} />{/if}
     </button>
   {/each}
 </div>
@@ -119,7 +118,7 @@
 
   .menu button {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     width: 100%;
     padding: 0 0.75rem;
     border-radius: 16px;
@@ -127,13 +126,25 @@
     font-weight: 500;
   }
 
-  .menu button[aria-checked='true'] {
-    font-weight: 700;
-  }
-
   .menu button:hover,
   .menu button:focus-visible {
     background: var(--wash);
     outline-offset: -2px;
+  }
+
+  /* El elegido, como en Segmented.svelte. */
+  .menu button[aria-checked='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .menu button[aria-checked='true']:focus-visible {
+    outline-color: var(--paper);
+    outline-offset: -4px;
+  }
+
+  .menu button + button {
+    margin-top: 0.25rem;
   }
 </style>
